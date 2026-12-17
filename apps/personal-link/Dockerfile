@@ -10,6 +10,8 @@ FROM node:24-bookworm-slim
 WORKDIR /app
 ARG APP_RELEASE=unknown
 LABEL org.opencontainers.image.revision=${APP_RELEASE}
+ARG VITE_LEVELUP_SITE_ORIGIN
+ENV LEVELUP_SITE_ORIGIN=$VITE_LEVELUP_SITE_ORIGIN
 ENV NODE_ENV=production APP_RELEASE=${APP_RELEASE} PORT=3000
 COPY --from=build --chown=node:node /app/package.json ./
 COPY --from=build --chown=node:node /app/node_modules ./node_modules

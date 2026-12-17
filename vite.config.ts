@@ -11,6 +11,16 @@ export default defineConfig({
   define: {
     __APP_RELEASE__: JSON.stringify(appRelease),
   },
+  server: {
+    proxy: process.env.VITE_PERSONAL_LINK_ORIGIN
+      ? {
+          "/api/public/portfolio": {
+            target: process.env.VITE_PERSONAL_LINK_ORIGIN,
+            changeOrigin: true,
+          },
+        }
+      : undefined,
+  },
   plugins: [
     react(),
     {

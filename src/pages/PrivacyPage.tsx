@@ -21,6 +21,10 @@ const policySections = [
     body: "Essential local storage remembers your privacy choices. Analytics, marketing, and monitoring technologies are disabled by default and load only after you opt in to the matching category. The Privacy choices control remains available so you can change or revoke your selection.",
   },
   {
+    title: "Portfolio conversations",
+    body: "Questions and project briefs are processed on your device. Conversations stay in memory unless you choose to remember them on this device. You can delete them in the sidebar. Opening a social profile does not send your brief. Only share what you choose to paste into that service.",
+  },
+  {
     title: "Analytics, marketing, and monitoring",
     body: "If enabled, Google Analytics measures aggregate site usage, Meta Pixel supports campaign measurement and attribution, and Sentry-compatible monitoring helps diagnose errors and performance. Identifiers are supplied through deployment configuration and are not embedded as fixed values in the source code.",
   },

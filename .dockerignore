@@ -17,3 +17,11 @@
 !scripts/
 !scripts/check-bundle.mjs
 !scripts/serve.mjs
+
+!apps/
+!apps/personal-link/
+!apps/personal-link/src/
+!apps/personal-link/src/shared/
+!apps/personal-link/src/shared/portfolio.ts
+!apps/personal-link/src/shared/seed.ts
+!apps/personal-link/src/shared/portfolioUrl.ts

@@ -1,93 +1,137 @@
 import { expect, test } from "@playwright/test";
 
-test("navigates between lazy-loaded routes", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { name: /LevelUp User/ })).toBeVisible();
-  const portrait = page.getByRole("img", { name: "Danilo Moreira", exact: true });
-  await expect(portrait).toBeVisible();
-  await expect(portrait).toHaveJSProperty("naturalWidth", 1122);
+test.use({ locale: "en-US", reducedMotion: "reduce" });
 
+async function dismiss(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "Reject optional" }).click();
-  await page.getByRole("link", { name: "Projects", exact: true }).click();
+}
 
-  await expect(page).toHaveURL(/\/projects$/);
-  await expect(
-    page.getByRole("heading", { name: "Ideas, products, and active builds." }),
-  ).toBeVisible();
+async function go(page: import("@playwright/test").Page, name: string) {
+  const sidebar = page.getByRole("button", { name: "Open sidebar" });
+  if (await sidebar.isVisible()) await sidebar.click();
+  await page
+    .getByRole("navigation", { name: "Primary navigation" })
+    .getByRole("link", { name, exact: true })
+    .click();
+}
+
+test("filters and navigates to Apps, Skills, and service details", async ({ page }) => {
+  await page.goto("/");
+  await dismiss(page);
+  await go(page, "Apps");
+  await expect(page).toHaveURL("/projects");
+  await page.getByRole("button", { name: "Delivered", exact: true }).click();
+  await expect(page.getByText("1 item", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /LevelUp User Delivered/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await go(page, "Skills");
+  await expect(page).toHaveURL("/skills");
+  await expect(page.getByRole("button", { name: /TypeScript/ })).toBeVisible();
+  await go(page, "Services");
+  await page.getByRole("link", { name: "QR Code Generator" }).click();
+  await expect(page).toHaveURL("/services/qr-code");
+  await expect(page.getByRole("heading", { name: "QR Code Generator", exact: true })).toBeVisible();
+  await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
 });
 
-test("opens each service from its keyboard-focusable card", async ({ page }) => {
+test("handles bilingual context locally and keeps history on demand", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Reject optional" }).click();
-  await page.getByRole("link", { name: "Services", exact: true }).click();
-
-  await expect(page).toHaveURL(/\/services$/);
+  await dismiss(page);
+  const outgoing: string[] = [];
+  page.on("request", (request) => {
+    outgoing.push(request.url() + " " + (request.postData() ?? ""));
+  });
+  const field = page.getByRole("textbox", { name: "Message" });
+  await field.fill("Quais projetos usam React?");
+  await field.press("Enter");
   await expect(
-    page.getByRole("heading", { name: "Simple tools for everyday tasks." }),
+    page
+      .locator(".results")
+      .last()
+      .getByRole("link", { name: /Skip The Trip/ }),
   ).toBeVisible();
-  await expect(page.getByText("Coming soon", { exact: true })).toHaveCount(2);
+  await field.fill("E qual deles já foi entregue?");
+  await field.press("Enter");
+  await expect(page.locator(".results").last().getByRole("link")).toHaveCount(1);
+  await expect(
+    page
+      .locator(".results")
+      .last()
+      .getByRole("link", { name: /LevelUp User/ }),
+  ).toBeVisible();
+  expect(
+    outgoing.every((line) => !line.includes("entregue") && !line.includes("Quais projetos")),
+  ).toBe(true);
+  const sidebar = page.getByRole("button", { name: "Open sidebar" });
+  if (await sidebar.isVisible()) await sidebar.click();
+  await page.getByRole("button", { name: "History settings" }).click();
+  await page.getByRole("checkbox", { name: "Remember on this device" }).check();
+  await page.reload();
+  if (await sidebar.isVisible()) await sidebar.click();
+  await expect(
+    page.getByRole("button", { name: "Quais projetos usam React?", exact: true }).first(),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Delete chat" }).click();
+  if (await sidebar.isVisible()) await sidebar.click();
+  await expect(page.getByText("Your conversations will appear here.")).toBeVisible();
+});
 
-  const destinations = [
-    { name: "Personalized Link Page", path: "/services/link-page" },
-    { name: "URL Shortener", path: "/services/url-shortener" },
-    { name: "QR Code Generator", path: "/services/qr-code" },
-  ];
-
-  for (const { name, path } of destinations) {
-    const card = page.getByRole("link", { name, exact: true });
-    await card.focus();
-    await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Tab");
-    await expect(card).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(path);
-    await expect(page.getByRole("heading", { name, exact: true, level: 1 })).toBeVisible();
-    if (name !== "Personalized Link Page") {
-      await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
-    }
-    await page.getByRole("link", { name: "Back to Services", exact: true }).click();
+test("completes a brief and exposes LinkedIn after an explicit selection", async ({ page }) => {
+  await page.goto("/");
+  await dismiss(page);
+  const field = page.getByRole("textbox", { name: "Message" });
+  for (const text of [
+    "/brief",
+    "A portfolio for local artists",
+    "A gallery and a contact page",
+    "Next month",
+  ]) {
+    await field.fill(text);
+    await field.press("Enter");
   }
+  await expect(page.getByRole("textbox", { name: "Briefing" })).toHaveValue(
+    /A gallery and a contact page/,
+  );
+  await expect(page.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.linkedin\.com/,
+  );
 });
 
-test("keeps the link page in Services when viewing delivered projects", async ({ page }) => {
-  await page.goto("/services");
-  await page.getByRole("button", { name: "Reject optional" }).click();
-
-  await page.getByRole("link", { name: "Projects", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Delivered", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Juliana Linktree", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "LevelUp User", exact: true })).toBeVisible();
-});
-
-test("persists granular privacy choices", async ({ page }) => {
+test("persists privacy preferences and keeps previous URLs available", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Manage" }).click();
   await page.getByRole("checkbox", { name: /Analytics/ }).check();
   await page.getByRole("button", { name: "Save choices" }).click();
-
   await page.reload();
-  await expect(page.getByRole("button", { name: "Privacy choices" })).toBeVisible();
   await page.getByRole("button", { name: "Privacy choices" }).click();
   await expect(page.getByRole("checkbox", { name: /Analytics/ })).toBeChecked();
+  for (const [path, title] of [
+    ["/privacy", "Global Privacy Policy"],
+    ["/terms", "Terms of Service"],
+    ["/missing-page", "Page not found"],
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  }
 });
 
-test("shows the not-found route", async ({ page }) => {
-  await page.goto("/missing-page");
-  await expect(page.getByRole("heading", { name: /Page not found/i })).toBeVisible();
-});
-
-test("serves HTML and hashed assets with safe cache policies", async ({ request }) => {
+test("serves HTML, API fallback, and hashed assets with their intended cache policies", async ({
+  request,
+}) => {
   const documentResponse = await request.get("/");
-  const documentHtml = await documentResponse.text();
-  const entryAsset = documentHtml.match(/src="\/(assets\/index-[^"]+\.js)"/)?.[1];
-
+  const entryAsset = (await documentResponse.text()).match(
+    /src="\/(assets\/index-[^"]+\.js)"/,
+  )?.[1];
   expect(documentResponse.headers()["cache-control"]).toContain("max-age=0");
   expect(entryAsset).toBeTruthy();
-
-  const assetResponse = await request.get(`/${entryAsset}`);
-  expect(assetResponse.headers()["cache-control"]).toBe("public, max-age=31536000, immutable");
-
-  const missingAssetResponse = await request.get("/assets/removed-release-chunk.js");
-  expect(missingAssetResponse.status()).toBe(404);
-  expect(missingAssetResponse.headers()["content-type"]).toBeUndefined();
+  expect((await request.get(`/${entryAsset}`)).headers()["cache-control"]).toBe(
+    "public, max-age=31536000, immutable",
+  );
+  expect((await request.get("/assets/removed-release-chunk.js")).status()).toBe(404);
+  expect((await request.get("/api/public/portfolio")).status()).toBe(204);
+  expect((await request.get("/preview")).headers()["content-security-policy"]).toBe(
+    "frame-ancestors 'none'",
+  );
 });

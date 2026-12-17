@@ -21,7 +21,11 @@ function loadSentry() {
 }
 
 async function initializeMonitoring() {
-  if (hasInitializedMonitoring || !hasOptionalCookieConsent()) {
+  if (
+    window.location.pathname === "/preview" ||
+    hasInitializedMonitoring ||
+    !hasOptionalCookieConsent()
+  ) {
     return;
   }
 
@@ -33,7 +37,11 @@ async function initializeMonitoring() {
 
   const Sentry = await loadSentry();
 
-  if (hasInitializedMonitoring || !hasOptionalCookieConsent()) {
+  if (
+    window.location.pathname === "/preview" ||
+    hasInitializedMonitoring ||
+    !hasOptionalCookieConsent()
+  ) {
     return;
   }
 
@@ -43,6 +51,7 @@ async function initializeMonitoring() {
     release: appRelease === "unknown" ? undefined : appRelease,
     tracesSampleRate: getTraceSampleRate(),
     sendDefaultPii: false,
+    beforeBreadcrumb: (crumb) => (crumb.category?.startsWith("ui.") ? null : crumb),
   });
   hasInitializedMonitoring = true;
 }

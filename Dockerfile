@@ -18,6 +18,8 @@ FROM node:20-bookworm-slim
 WORKDIR /app
 ARG VITE_APP_RELEASE=unknown
 LABEL org.opencontainers.image.revision=${VITE_APP_RELEASE}
+ARG VITE_PERSONAL_LINK_ORIGIN
+ENV PERSONAL_LINK_ORIGIN=$VITE_PERSONAL_LINK_ORIGIN
 ENV NODE_ENV=production PORT=3000
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/scripts/serve.mjs ./scripts/serve.mjs

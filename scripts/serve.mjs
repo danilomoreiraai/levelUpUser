@@ -71,13 +71,62 @@ function getRequestedFile(requestUrl) {
   return { file: fallbackFile, pathname, stats };
 }
 
-function sendResponse(request, response) {
+const configuredOrigin = process.env.PERSONAL_LINK_ORIGIN || process.env.VITE_PERSONAL_LINK_ORIGIN;
+function editorOrigin() {
+  if (!configuredOrigin) return null;
+  try {
+    const url = new URL(configuredOrigin);
+    if (
+      url.protocol === "https:" ||
+      (url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname))
+    )
+      return url.origin;
+  } catch {
+    return null;
+  }
+}
+const origin = editorOrigin();
+let lastPublished;
+let pending;
+async function loadPublished() {
+  if (!origin) return null;
+  try {
+    // Fixed destination only. No request headers, cookies or query parameters are forwarded.
+    const result = await fetch(new URL("/api/public/portfolio", origin), {
+      redirect: "error",
+      signal: AbortSignal.timeout(3500),
+    });
+    if (result.status === 404) lastPublished = null;
+    if (result.ok && result.headers.get("content-type")?.includes("application/json")) {
+      const content = await result.json();
+      if (content?.brand && Array.isArray(content.rules)) lastPublished = JSON.stringify(content);
+    }
+  } catch {
+    // Keep serving the last successful publication during a temporary outage.
+  }
+  return lastPublished;
+}
+
+async function sendResponse(request, response) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     response.writeHead(405, { Allow: "GET, HEAD" });
     response.end();
     return;
   }
 
+  if ((request.url ?? "").split("?")[0] === "/api/public/portfolio") {
+    pending ??= loadPublished().finally(() => {
+      pending = undefined;
+    });
+    const data = await pending;
+    response.writeHead(data ? 200 : 204, {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    });
+    response.end(request.method === "HEAD" ? undefined : data || undefined);
+    return;
+  }
   let requested;
 
   try {
@@ -112,6 +161,11 @@ function sendResponse(request, response) {
     "X-Content-Type-Options": "nosniff",
   };
 
+  if (requested.pathname === "/preview") {
+    headers["Content-Security-Policy"] = "frame-ancestors " + (origin || "'none'");
+    headers["X-Robots-Tag"] = "noindex";
+    headers["Cache-Control"] = "no-store";
+  }
   if (request.headers["if-none-match"] === etag) {
     response.writeHead(304, headers);
     response.end();

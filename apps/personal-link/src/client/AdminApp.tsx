@@ -29,6 +29,10 @@ const ClientShowcase = lazy(() =>
   import("./ClientShowcase").then((module) => ({ default: module.ClientShowcase })),
 );
 
+const PortfolioWorkspace = lazy(() =>
+  import("./PortfolioWorkspace").then((module) => ({ default: module.PortfolioWorkspace })),
+);
+
 const portfolioNavigation = [
   { label: "Home", path: "/" },
   { label: "Projects", path: "/projects" },
@@ -41,13 +45,22 @@ function getPortfolioOrigin(): string | null {
 
   try {
     const url = new URL(configured);
-    return url.protocol === "https:" && url.href === `${url.origin}/` ? url.origin : null;
+    const loopback =
+      url.protocol === "http:" &&
+      ["localhost", "127.0.0.1"].includes(url.hostname) &&
+      window.location.protocol === "http:";
+    return !url.hostname.includes("*") &&
+      (url.protocol === "https:" || loopback) &&
+      url.href === `${url.origin}/`
+      ? url.origin
+      : null;
   } catch {
     return null;
   }
 }
 
 const portfolioOrigin = getPortfolioOrigin();
+const isPortfolio = /^\/admin\/portfolio\/?$/u.test(window.location.pathname);
 
 function AdminLoading({ label }: { label: string }) {
   return (
@@ -154,6 +167,9 @@ function PageList({
     <>
       <div className="workspace-title">
         <h1>Minhas páginas</h1>
+        <a className="button" href="/admin/portfolio">
+          Editar portfólio
+        </a>
       </div>
       <div className="workspace-grid">
         <section className="panel" aria-labelledby="create-title">
@@ -306,7 +322,9 @@ export function AdminApp() {
   }, []);
 
   useEffect(() => {
-    document.title = "Painel de páginas de links | LevelUp User";
+    document.title = isPortfolio
+      ? "Portfólio | LevelUp User"
+      : "Painel de páginas de links | LevelUp User";
   }, []);
 
   useEffect(() => {
@@ -418,9 +436,18 @@ export function AdminApp() {
             </Suspense>
           </>
         )}
-        {session === "active" && (
-          <PageWorkspace onAdminError={onAdminError} onEditingChange={setEditing} />
-        )}
+        {session === "active" &&
+          (isPortfolio ? (
+            <Suspense fallback={<AdminLoading label="Carregando portfólio…" />}>
+              <PortfolioWorkspace
+                siteOrigin={portfolioOrigin}
+                onAdminError={onAdminError}
+                onEditingChange={setEditing}
+              />
+            </Suspense>
+          ) : (
+            <PageWorkspace onAdminError={onAdminError} onEditingChange={setEditing} />
+          ))}
       </main>
     </div>
   );

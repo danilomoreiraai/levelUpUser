@@ -1,5 +1,7 @@
 import { Pool, type PoolClient } from "pg";
 import type { AdminPage, PageContent, Presentation, ShowcaseBatch } from "../shared/contracts.js";
+import type { Portfolio, PortfolioEditor } from "../shared/portfolio.js";
+import { initialPortfolio } from "../shared/seed.js";
 import { digest, sessionDurationSeconds } from "./auth.js";
 import { RequestError } from "./errors.js";
 import {
@@ -112,7 +114,21 @@ const migration2 = `
   ADD COLUMN client_link_digest bytea CHECK (octet_length(client_link_digest) = 32);
 `;
 
-const migrations = [migration1, migration2];
+const migration3 = `
+  CREATE TABLE portfolio (
+    singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+    revision integer NOT NULL DEFAULT 1 CHECK (revision > 0),
+    draft jsonb NOT NULL,
+    publication jsonb,
+    previous_publication jsonb
+  );
+`;
+
+const migrations = [migration1, migration2, migration3];
+
+const portfolioEditorColumns = `
+  revision, draft, publication IS NOT NULL AS published,
+  previous_publication IS NOT NULL AS "canRestore"`;
 
 export class Database {
   private readonly pool: Pool;
@@ -182,6 +198,9 @@ export class Database {
         await client.query(sql);
         await client.query("INSERT INTO personal_link_schema (version) VALUES ($1)", [version]);
       }
+      await client.query("INSERT INTO portfolio (draft) VALUES ($1) ON CONFLICT DO NOTHING", [
+        initialPortfolio,
+      ]);
     });
   }
 
@@ -216,6 +235,49 @@ export class Database {
 
   async revokeSession(token: string): Promise<void> {
     await this.pool.query("DELETE FROM personal_link_session WHERE token = $1", [digest(token)]);
+  }
+
+  async getPortfolioEditor(): Promise<PortfolioEditor> {
+    const result = await this.pool.query<PortfolioEditor>(
+      `SELECT ${portfolioEditorColumns} FROM portfolio`,
+    );
+    return result.rows[0];
+  }
+
+  async updatePortfolio(
+    revision: number,
+    change: Portfolio | "publish" | "restore",
+  ): Promise<PortfolioEditor> {
+    // A single conditional UPDATE serializes competing edits. Re-publishing identical
+    // content must not displace the last distinct snapshot available for rollback.
+    const update =
+      change === "publish"
+        ? `previous_publication = CASE WHEN publication IS DISTINCT FROM draft
+             THEN publication ELSE previous_publication END, publication = draft`
+        : change === "restore"
+          ? `draft = previous_publication, publication = previous_publication,
+             previous_publication = publication`
+          : "draft = $2";
+    const result = await this.pool.query<PortfolioEditor>(
+      `UPDATE portfolio SET ${update}, revision = revision + 1
+       WHERE revision = $1::bigint ${change === "restore" ? "AND previous_publication IS NOT NULL" : ""}
+       RETURNING ${portfolioEditorColumns}`,
+      typeof change === "string" ? [revision] : [revision, change],
+    );
+    if (!result.rows[0]) {
+      throw new RequestError(
+        409,
+        "A revisão do portfólio não está disponível. Reabra o painel e tente novamente.",
+      );
+    }
+    return result.rows[0];
+  }
+
+  async getPublicPortfolio(): Promise<Portfolio | null> {
+    const result = await this.pool.query<{ publication: Portfolio | null }>(
+      "SELECT publication FROM portfolio",
+    );
+    return result.rows[0]?.publication ?? null;
   }
 
   async listPages(): Promise<AdminPage[]> {

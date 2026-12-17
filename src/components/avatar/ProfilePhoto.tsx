@@ -1,10 +1,16 @@
-import portraitUrl from "@/assets/danilo-portrait.png";
+import portraitUrl from "@/assets/danilo-portrait.webp";
 
-export function ProfilePhoto() {
+export function ProfilePhoto({
+  src,
+  name = "Danilo Moreira",
+}: {
+  src?: string;
+  name?: string;
+} = {}) {
   return (
     <img
-      src={portraitUrl}
-      alt="Danilo Moreira"
+      src={src || portraitUrl}
+      alt={name}
       width={144}
       height={144}
       decoding="async"

@@ -1,5 +1,7 @@
 import type { AdminPage, Presentation, ShowcaseBatch } from "../shared/contracts";
 
+import type { Portfolio, PortfolioEditor } from "../shared/portfolio";
+
 export type DraftRequest = Omit<Presentation, "avatarUrl" | "backgroundUrl"> & {
   revision: number;
   slug: string;
@@ -138,4 +140,21 @@ export function loadShowcase(
 
 export function getPublicUrl(slug: string): string {
   return new URL(`/${encodeURIComponent(slug)}`, window.location.origin).href;
+}
+
+const portfolioPath = "/api/admin/portfolio";
+
+export function loadPortfolio(signal: AbortSignal): Promise<PortfolioEditor> {
+  return read(portfolioPath, signal);
+}
+
+export async function savePortfolio(revision: number, draft: Portfolio): Promise<PortfolioEditor> {
+  return (await request(`${portfolioPath}/draft`, json("PUT", { revision, draft }))).json();
+}
+
+export async function publishPortfolio(
+  revision: number,
+  action: "publish" | "restore",
+): Promise<PortfolioEditor> {
+  return (await request(`${portfolioPath}/${action}`, json("POST", { revision }))).json();
 }

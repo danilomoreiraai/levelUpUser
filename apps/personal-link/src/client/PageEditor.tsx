@@ -169,7 +169,7 @@ function ImageField({
   );
 }
 
-function RowActions({
+export function RowActions({
   index,
   label,
   last,
