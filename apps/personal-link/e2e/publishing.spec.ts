@@ -54,8 +54,12 @@ test("edits, previews and publishes a shareable page on the visitor's local them
   }
   await expect(page.getByRole("button", { name: "Entrar" })).toHaveCSS(
     "background-color",
-    "rgb(0, 102, 214)",
+    "rgb(254, 59, 98)",
   );
+  const passwordInput = page.getByLabel("Senha do painel");
+  await passwordInput.focus();
+  await expect(passwordInput).toHaveCSS("outline-style", "none");
+  await expect(passwordInput).toHaveCSS("border-top-color", "rgb(233, 194, 208)");
   await page.getByLabel("Senha do painel").fill("definitely-incorrect");
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByRole("alert")).toContainText("Senha incorreta.");
@@ -63,6 +67,11 @@ test("edits, previews and publishes a shareable page on the visitor's local them
   await page.getByLabel("Senha do painel").fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByRole("heading", { name: "Minhas páginas" })).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Áreas do painel" }).getByRole("link", {
+      name: "Páginas de links",
+    }),
+  ).toHaveAttribute("aria-current", "page");
   await page.getByLabel("Endereço da página").fill(slug);
   await page.getByRole("button", { name: "Criar página" }).click();
   await expect(page.getByRole("heading", { name: "Editar página" })).toBeFocused();

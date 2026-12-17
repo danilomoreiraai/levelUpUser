@@ -1,0 +1,187 @@
+.owner-admin {
+  --admin-canvas: #1a1a1c;
+  --admin-rail: #1b1b1b;
+  --admin-control: #303033;
+  --admin-selection: #3e2832;
+  --admin-primary: #fe3b62;
+  --surface: #212123;
+  --surface-subtle: #28282c;
+  --ink: #f2f2f4;
+  --muted: #b6b6bf;
+  --edge: #3c3c42;
+  --field-edge: #626269;
+  --brand: #ff6885;
+  --brand-hover: #ff829b;
+  --brand-active: #ff9aaf;
+  --focus: #e9c2d0;
+  --danger: #ffb1bb;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 18%);
+  --shadow-md: 0 12px 30px rgb(0 0 0 / 24%);
+  color: var(--ink);
+  color-scheme: dark;
+  background: var(--admin-canvas);
+}
+
+.owner-admin .admin-header {
+  padding: 0.75rem 0;
+  border-block-end: 1px solid var(--edge);
+  background: var(--admin-rail);
+}
+
+.owner-admin .admin-main {
+  min-width: 0;
+  align-content: start;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  padding-block-start: clamp(1.5rem, 4vw, 3.25rem);
+}
+
+.owner-admin .admin-nav {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.25rem;
+  border-color: var(--edge);
+  background: var(--surface);
+}
+
+.owner-admin .admin-nav-link {
+  min-height: 2.5rem;
+  color: var(--muted);
+}
+
+.owner-admin .admin-nav-link:hover {
+  background: var(--admin-control);
+  color: var(--ink);
+}
+
+.owner-admin .admin-nav-link[aria-current="page"] {
+  background: var(--admin-selection);
+  color: var(--brand-active);
+}
+
+.owner-admin .owner-sections + .workspace-title {
+  padding-block: 0;
+}
+
+.owner-admin .workspace-title h1,
+.owner-admin .login-heading h1 {
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+.owner-admin[data-session="denied"] {
+  background:
+    radial-gradient(ellipse 32rem 22rem at 50% 12rem, rgb(113 91 171 / 15%), transparent),
+    var(--admin-canvas);
+}
+
+.owner-admin .login-panel {
+  width: min(100%, 34rem);
+  margin-block: clamp(0rem, 1.8vw, 1.25rem) clamp(0.75rem, 3.8vw, 2.75rem);
+  gap: 1.25rem;
+}
+
+.owner-admin .login-panel form {
+  width: min(100%, 25rem);
+  padding: clamp(1.1rem, 4vw, 1.65rem);
+  border-radius: 1.25rem;
+  background: linear-gradient(145deg, #30303b, var(--surface) 72%);
+  box-shadow: var(--shadow-md);
+}
+
+.owner-admin .button:hover:not(:disabled),
+.owner-admin .page-list-item:hover {
+  border-color: var(--field-edge);
+  background: var(--admin-control);
+}
+
+.owner-admin .button--primary {
+  border-color: var(--admin-primary);
+  background: var(--admin-primary);
+  color: #21060e;
+}
+
+.owner-admin .button--primary:hover:not(:disabled),
+.owner-admin .button--primary:active:not(:disabled) {
+  border-color: var(--brand-hover);
+  background: var(--brand-hover);
+}
+
+.owner-admin .button--danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: #48262e;
+}
+
+.owner-admin .field > input::placeholder,
+.owner-admin .portfolio-editor :is(input, textarea)::placeholder {
+  color: var(--muted);
+}
+
+.owner-admin
+  :is(.field > :is(input, select), .portfolio-editor :is(input[type="search"], textarea)):focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 2px rgb(233 194 208 / 22%);
+  caret-color: var(--ink);
+}
+
+.owner-admin .field > input[type="range"]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.owner-admin .notice--error {
+  border-color: #78454e;
+  background: #3b242b;
+}
+
+.owner-admin .notice--success,
+.owner-admin .status-pill--public {
+  border-color: #365747;
+  background: #233a30;
+  color: #a4e7bd;
+}
+
+.owner-admin .status-pill:not(.status-pill--public) {
+  background: var(--admin-control);
+  color: var(--muted);
+}
+
+.owner-admin .preset-option:has(input:checked),
+.owner-admin .portfolio-menu button[aria-current],
+.owner-admin .portfolio-preview .button[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--admin-selection);
+  color: var(--brand-active);
+}
+
+.owner-admin .portfolio-controls {
+  background: rgb(33 33 35 / 96%);
+}
+
+.owner-admin .portfolio-preview::backdrop {
+  background: rgb(10 10 12 / 72%);
+}
+
+.owner-admin .client-showcase {
+  gap: 1rem;
+}
+
+@media (max-width: 39.99rem) {
+  .owner-admin .masthead,
+  .owner-admin .masthead-actions {
+    gap: 0.5rem;
+  }
+
+  .owner-admin .masthead-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (forced-colors: active) {
+  .owner-admin
+    :is(.field > :is(input, select), .portfolio-editor :is(input[type="search"], textarea)):focus {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
