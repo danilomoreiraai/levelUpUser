@@ -9,6 +9,7 @@ export default tseslint.config(
     ignores: [
       "dist",
       "node_modules",
+      ".stryker-tmp",
       "apps/personal-link/dist",
       "apps/personal-link/.stryker-tmp",
       "apps/personal-link/playwright-report",
