@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Composer, type Preferences } from "@/components/workspace/Composer";
+import { Horizon, useHorizon } from "@/components/workspace/Horizon";
 import { Mark, Tile } from "@/components/workspace/Marks";
 import { isPortfolioUrl } from "@/data/portfolio";
 import { destination, servicePath } from "@/data/services";
@@ -199,20 +200,11 @@ type Props = Actions &
 export function HomePage(props: Props) {
   const { data, locale, thread, recent, onResume, send, latest } = props;
   const pt = locale === "pt";
-  const hour = new Date().getHours();
-  const period =
-    hour < 12
-      ? pt
-        ? "Bom dia"
-        : "Good morning"
-      : hour < 18
-        ? pt
-          ? "Boa tarde"
-          : "Good afternoon"
-        : pt
-          ? "Boa noite"
-          : "Good evening";
-  const opener = data.guides[0];
+  const horizon = useHorizon();
+  const greetings = pt
+    ? { morning: "Bom dia", afternoon: "Boa tarde", night: "Boa noite" }
+    : { morning: "Good morning", afternoon: "Good afternoon", night: "Good evening" };
+  const period = greetings[horizon.quarter];
   const last = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (thread && thread.turns[thread.turns.length - 1]?.id !== latest)
@@ -237,34 +229,11 @@ export function HomePage(props: Props) {
   return (
     <main className="welcome">
       <div className="welcome-center">
-        <div className="welcome-mark" aria-hidden="true">
-          <Mark name="agent" size={38} />
-        </div>
+        <Horizon {...horizon} />
         <h1>
           {data.greeting[locale].replace(/\{period\}/g, period)} <strong>{data.brand}.</strong>
         </h1>
         <p>{data.intro[locale]}</p>
-        {(recent || opener) && (
-          <button
-            type="button"
-            className="resume"
-            onClick={() => (recent ? onResume(recent) : send(opener.description[locale]))}
-          >
-            <span>
-              <ChatLines width={24} height={24} />
-            </span>
-            <span>
-              {recent
-                ? pt
-                  ? "Continuar de onde parou"
-                  : "Pick up where you left off"
-                : pt
-                  ? "Sugestão para começar"
-                  : "Suggested conversation"}
-              <b>{recent ? recent.turns[0].question : opener.description[locale]}</b>
-            </span>
-          </button>
-        )}
         <Composer {...props} />
         <div className="shortcuts">
           {data.shortcuts.map((s) => (
@@ -287,6 +256,17 @@ export function HomePage(props: Props) {
             </button>
           ))}
         </div>
+        {recent && (
+          <button type="button" className="resume" onClick={() => onResume(recent)}>
+            <span>
+              <ChatLines width={18} height={18} />
+            </span>
+            <span>
+              {pt ? "Continuar de onde parou" : "Pick up where you left off"}
+              <b>{recent.turns[0].question}</b>
+            </span>
+          </button>
+        )}
       </div>
     </main>
   );

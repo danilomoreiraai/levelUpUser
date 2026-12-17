@@ -19,6 +19,14 @@ As referências desktop variam entre 2646–2672 por 1632–1666 pixels, a aprox
 - **Ajuste da paleta** — Após a revisão inicial, substituímos o verde pelos tons amostrados nas referências, incluindo fundo #1A1A1C, lateral #1B1B1B, cartões #212123, rosa #FE3B62 e o degradê do compositor.
 - **Iteração mobile** — A primeira inspeção mostrou o texto do compositor cortado e o consentimento sobre a área de conteúdo. O texto foi encurtado e o consentimento passou a ocupar uma faixa no layout. A captura final confirmou a disponibilidade do compositor com largura de 390 px.
 
+## Carregamento, horizonte e foco
+
+As três imagens adicionais foram comparadas com o carregamento em 836 × 576, o início em um recorte de 769 × 560 e o canto do campo de mensagem em escala correspondente. Os comparativos `workspace-loading.webp`, `workspace-night.webp` e `workspace-focus.webp` ficam junto às capturas na área de visualizações da sessão.
+
+- **Carregamento** — O anel tem 20 pontos, com brilho difuso e centro escurecido. A primeira comparação mostrou o anel ligeiramente baixo e o brilho adensado no centro. Aumentamos a distância entre o anel e a mensagem e suavizamos o centro. O texto foi adaptado para o portfólio e o movimento respeita a configuração de acessibilidade.
+- **Horizonte** — O arco e a saudação acima do campo preservam a hierarquia da segunda imagem. A primeira comparação mostrou o campo mais alto do que na referência. Reduzimos o espaçamento interno do campo e ajustamos o título. A Lua usa o ícone crescente do Iconoir. O Sol e a Lua compartilham cor e tratamento de luz. A posição é uma aproximação visual baseada no relógio local, com troca às 6h e às 18h.
+- **Foco** — O campo mantém o fundo transparente e o cursor, com um contorno discreto na borda externa quando focado. O retângulo rosa da terceira imagem foi removido. A retomada de conversas continua na barra lateral e aparece abaixo dos atalhos quando existe histórico.
+
 final result: passed
 
 A revisão técnica vale para a adaptação da LevelUp User. A aprovação visual do responsável e a promoção em produção seguem pendentes.

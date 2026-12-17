@@ -1,0 +1,59 @@
+.route-loading {
+  align-content: center;
+  background: #1a1a1c;
+  color: #a6a6ad;
+  display: grid;
+  font-family: "Inter Variable", system-ui, sans-serif;
+  gap: clamp(50px, 18vh, 109px);
+  justify-items: center;
+  min-height: 100dvh;
+  padding: 32px 20px 56px;
+  text-align: center;
+}
+.workspace-scroll .route-loading {
+  min-height: 100%;
+}
+.route-loading p {
+  font-size: clamp(18px, 3.6vw, 29px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.route-loading-ring {
+  position: relative;
+  width: clamp(104px, 22vw, 180px);
+  aspect-ratio: 1;
+  isolation: isolate;
+  filter: drop-shadow(0 0 16px #db597458);
+}
+.route-loading-ring::before {
+  position: absolute;
+  z-index: -1;
+  inset: -23%;
+  border-radius: 50%;
+  content: "";
+  background:
+    radial-gradient(ellipse at 29% 42%, #9465ff3d, transparent 53%),
+    radial-gradient(ellipse at 69% 52%, #ff517d40, transparent 54%);
+  filter: blur(13px);
+  mask-image: radial-gradient(circle, #0003 12%, #000 41%);
+}
+.route-loading-ring span {
+  position: absolute;
+  top: var(--dot-y);
+  left: var(--dot-x);
+  width: 8.6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--dot-color);
+  transform: translate(-50%, -50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route-loading-ring {
+    animation: route-ring-spin 3.4s linear infinite;
+  }
+}
+@keyframes route-ring-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

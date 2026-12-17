@@ -1,31 +1,49 @@
-import { Skeleton } from "@/components/feedback/Skeleton";
+import type { CSSProperties } from "react";
+import "./route-loading.css";
 
-export function RouteLoadingState() {
+const dotColors = [
+  "#f43382",
+  "#ff305e",
+  "#ff4751",
+  "#ff634f",
+  "#ff845f",
+  "#ff997b",
+  "#ff997f",
+  "#ffa5b4",
+  "#fc85b4",
+  "#f573c7",
+  "#f564d8",
+  "#db65e8",
+  "#ac68e4",
+  "#fff3ff",
+  "#eadaff",
+  "#d0baff",
+  "#b799ff",
+  "#b371ef",
+  "#c854d5",
+  "#da439f",
+];
+
+export function RouteLoadingState({
+  pt = navigator.language.toLowerCase().startsWith("pt"),
+}: {
+  pt?: boolean;
+} = {}) {
+  const label = pt ? "Preparando seu espaço…" : "Getting your workspace ready…";
   return (
-    <main
-      aria-busy="true"
-      aria-label="Loading page"
-      className="relative grid min-h-full place-items-center overflow-hidden bg-[#1a1a1c] px-6"
-    >
-      <div
-        aria-label="Page loading progress"
-        aria-valuemax={100}
-        aria-valuemin={0}
-        className="fixed inset-x-0 top-0 z-[60] h-1 overflow-hidden bg-[#492833]"
-        role="progressbar"
-      >
-        <span className="route-progress block h-full w-1/3 bg-[#fe3b62]" />
+    <div className="route-loading" role="status">
+      <div className="route-loading-ring" aria-hidden="true">
+        {dotColors.map((color, index) => {
+          const angle = (index / dotColors.length) * Math.PI * 2 - Math.PI / 2;
+          const style = {
+            "--dot-x": `${50 + Math.cos(angle) * 45}%`,
+            "--dot-y": `${50 + Math.sin(angle) * 45}%`,
+            "--dot-color": color,
+          } as CSSProperties;
+          return <span key={color} style={style} />;
+        })}
       </div>
-
-      <section className="w-full max-w-md space-y-8 py-8" role="status">
-        <span className="sr-only">Loading page content</span>
-        <div className="space-y-3">
-          <Skeleton className="mx-auto h-12 w-3/4 rounded-xl !bg-[#2c2c30]" />
-          <Skeleton className="mx-auto h-4 w-1/2 rounded-full !bg-[#2c2c30]" />
-        </div>
-        <Skeleton className="mx-auto size-40 rounded-full !bg-[#2c2c30]" />
-        <Skeleton className="mx-auto h-12 w-40 rounded-full !bg-[#2c2c30]" />
-      </section>
-    </main>
+      <p>{label}</p>
+    </div>
   );
 }

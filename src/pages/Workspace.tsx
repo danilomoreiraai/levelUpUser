@@ -321,7 +321,7 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
           </div>
         )}
         <div className="workspace-scroll" ref={scroll}>
-          <Suspense fallback={<RouteLoadingState />}>
+          <Suspense fallback={<RouteLoadingState pt={pt} />}>
             <Routes>
               <Route
                 path="/"
