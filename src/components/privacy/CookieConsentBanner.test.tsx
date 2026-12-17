@@ -39,4 +39,34 @@ describe("CookieConsentBanner", () => {
     await user.click(screen.getByRole("button", { name: "Privacy choices" }));
     expect(screen.getByRole("checkbox", { name: /Analytics/ })).toBeChecked();
   });
+  it("supports the full privacy flow in Portuguese and allows revocation", async () => {
+    const user = userEvent.setup();
+    render(<CookieConsentBanner pt />, { wrapper: MemoryRouter });
+
+    expect(screen.getByRole("link", { name: "Privacidade" })).toHaveAttribute("href", "/privacy");
+    await user.click(screen.getByRole("button", { name: "Gerenciar" }));
+    await user.click(screen.getByRole("checkbox", { name: /Sentry/ }));
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(getCookieConsent()?.preferences).toEqual({
+      analytics: false,
+      marketing: false,
+      monitoring: true,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Preferências de privacidade" }));
+    await user.click(screen.getByRole("button", { name: "Aceitar" }));
+    expect(getCookieConsent()?.preferences).toEqual({
+      analytics: true,
+      marketing: true,
+      monitoring: true,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Preferências de privacidade" }));
+    await user.click(screen.getByRole("button", { name: "Recusar" }));
+    expect(getCookieConsent()?.preferences).toEqual({
+      analytics: false,
+      marketing: false,
+      monitoring: false,
+    });
+  });
 });
