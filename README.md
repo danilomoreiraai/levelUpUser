@@ -102,6 +102,10 @@ Operational setup and security notes are in [`docs/monitoring.md`](docs/monitori
 
 ## Continuous integration and deployment
 
+When squash-merging a pull request, use a Conventional Commit subject for the resulting
+commit, such as `feat: add portfolio shortcuts`. Push CI validates this subject before it
+allows image publication. Pass an explicit `--subject` when using `gh pr merge --squash`.
+
 GitHub Actions validates the portfolio and [Personal Link](apps/personal-link/README.md), including
 the production build and browser journeys. After a successful push CI run on `main`, **Release container
 images** publishes a commit-tagged image for each application and records the immutable digests
