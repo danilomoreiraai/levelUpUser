@@ -14,7 +14,7 @@ import {
   Star,
   StarSolid,
 } from "iconoir-react";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { ProfilePhoto } from "@/components/avatar/ProfilePhoto";
 import { type Actions, fold, type Thread } from "@/lib/threads";
@@ -26,6 +26,7 @@ type Props = Actions & {
   onChange: (threads: Thread[]) => void;
   openThread: (thread?: Thread) => void;
   close: () => void;
+  closeRef: RefObject<HTMLButtonElement>;
   drawer: boolean;
   persist: () => void;
   remember: boolean;
@@ -38,6 +39,7 @@ export function Sidebar({
   onChange,
   openThread,
   close,
+  closeRef,
   drawer,
   persist,
   remember,
@@ -49,10 +51,9 @@ export function Sidebar({
   const [filter, setFilter] = useState("all");
   const [settings, setSettings] = useState(false);
   const [clearing, setClearing] = useState(false);
-  const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (drawer) closeRef.current?.focus();
-  }, [drawer]);
+  }, [drawer, closeRef]);
   const threadMatches = threads.filter(
     (t) =>
       (filter === "all" ||
@@ -73,7 +74,7 @@ export function Sidebar({
     if (current?.id === id) openThread();
   }
   return (
-    <aside className="sidebar">
+    <aside id="workspace-sidebar" className="sidebar">
       <div className="window-row">
         <span className="brand-lockup">
           <Compass width={22} height={22} />
@@ -85,7 +86,10 @@ export function Sidebar({
         <button
           ref={closeRef}
           type="button"
-          className="glass"
+          className="glass sidebar-toggle"
+          aria-controls="workspace-sidebar"
+          aria-expanded={true}
+          aria-label={pt ? "Recolher menu" : "Collapse sidebar"}
           title={pt ? "Recolher menu" : "Collapse sidebar"}
           onClick={close}
         >
@@ -169,7 +173,7 @@ export function Sidebar({
             {pt ? "Nova conversa" : "New Chat"}
           </button>
           {menu.map(([path, label, Icon]) => (
-            <NavLink key={path} to={path}>
+            <NavLink key={path} to={path} onClick={drawer ? close : undefined}>
               <Icon />
               {label}
             </NavLink>
@@ -204,9 +208,8 @@ export function Sidebar({
             >
               {pt ? "Favoritas" : "Favorites"}
             </button>
-            <label className="glass">
-              {" "}
-              {filter === "all" || filter === "favorites" ? "Tags" : filter}
+            <label className="glass" data-active={tags.includes(filter)}>
+              Tags
               <NavArrowDown width={12} height={12} />
               <select
                 aria-label="Tags"

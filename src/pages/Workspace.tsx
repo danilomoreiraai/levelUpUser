@@ -37,6 +37,17 @@ function useNavigation() {
   return { back: history.index > 0, forward: history.index < history.keys.length - 1 };
 }
 
+const sidebarPreferenceKey = "levelupuser.sidebar";
+const narrowWorkspace = "(max-width: 760px)";
+
+function readSidebarPreference(preview: boolean) {
+  try {
+    return !preview && localStorage.getItem(sidebarPreferenceKey) === "collapsed";
+  } catch {
+    return false;
+  }
+}
+
 export function Workspace({ data, preview }: { data: Portfolio; preview: boolean }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -45,7 +56,7 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
     navigator.language.toLowerCase().startsWith("pt") ? "pt" : "en",
   );
   const pt = locale === "pt";
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => readSidebarPreference(preview));
   const [drawer, setDrawer] = useState(false);
   const [saved, setSaved] = useState(() => restoreThreads(preview));
   const { threads, remember } = saved;
@@ -98,9 +109,23 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
     document.documentElement.lang = pt ? "pt-BR" : "en";
   }, [pt]);
   const toggleButton = useRef<HTMLButtonElement>(null);
+  const collapseButton = useRef<HTMLButtonElement>(null);
   function closeDrawer() {
     setDrawer(false);
-    toggleButton.current?.focus();
+    requestAnimationFrame(() => toggleButton.current?.focus());
+  }
+  function changeSidebar(next: boolean) {
+    setCollapsed(next);
+    if (!preview) {
+      try {
+        localStorage.setItem(sidebarPreferenceKey, next ? "collapsed" : "expanded");
+      } catch {
+        // Keep the preference for this visit when browser storage is unavailable.
+      }
+    }
+    requestAnimationFrame(() => {
+      (next ? toggleButton.current : collapseButton.current)?.focus();
+    });
   }
   useEffect(() => {
     function closeOnEscape(event: KeyboardEvent) {
@@ -110,7 +135,7 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
       }
     }
     function closeWide() {
-      if (matchMedia("(min-width: 901px)").matches) setDrawer(false);
+      if (!matchMedia(narrowWorkspace).matches) setDrawer(false);
     }
     window.addEventListener("keydown", closeOnEscape);
     window.addEventListener("resize", closeWide);
@@ -232,9 +257,10 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
         remember={remember}
         persist={persist}
         close={() => {
-          setCollapsed(true);
-          closeDrawer();
+          if (drawer) closeDrawer();
+          else changeSidebar(true);
         }}
+        closeRef={collapseButton}
         drawer={drawer}
       />
       {drawer && (
@@ -252,9 +278,11 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
             className="glass show-side"
             ref={toggleButton}
             aria-label={pt ? "Abrir menu" : "Open sidebar"}
+            aria-controls="workspace-sidebar"
+            aria-expanded={false}
             onClick={() => {
-              setCollapsed(false);
-              if (matchMedia("(max-width: 900px)").matches) setDrawer(true);
+              if (matchMedia(narrowWorkspace).matches) setDrawer(true);
+              else changeSidebar(false);
             }}
           >
             <LayoutLeft width={22} height={22} />

@@ -105,6 +105,9 @@
   width: 36px;
   height: 36px;
 }
+.workspace :is(.sidebar-toggle, .show-side) {
+  border-radius: 50%;
+}
 .brand-lockup {
   display: flex;
   gap: 9px;
@@ -196,33 +199,46 @@
   color: var(--quiet);
 }
 .thread-heading h2 {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
 }
 .thread-heading button {
   padding: 8px;
 }
 .thread-filters {
   display: flex;
-  gap: 5px;
-  margin: 6px 0 14px;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 8px 0 17px;
 }
-.thread-filters > * {
+.thread-filters > .glass {
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  font-size: 11px;
-  font-weight: 650;
-  min-height: 28px;
+  justify-content: center;
+  gap: 5px;
+  min-height: 31px;
   min-width: 0;
+  padding: 4px 11px;
+  border: 1px solid #545456;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #454546, #383839 62%, #414142);
+  box-shadow:
+    inset 0 1px #ffffff18,
+    0 1px 2px #0006;
+  color: #f4f4f5;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 .workspace [aria-pressed="true"] {
   color: var(--accent);
   background: #482933;
+}
+.workspace .thread-filters > :is([aria-pressed="true"], [data-active="true"]) {
+  border-color: #fa406a;
+  background: linear-gradient(180deg, #ff285d, #da0045 64%, #ed1153);
+  color: #fff;
 }
 .thread-filters select,
 .context-select select,
@@ -234,8 +250,11 @@
   width: 100%;
 }
 :is(.thread-filters label, .context-select, .detail-select):has(select:focus-visible) {
-  border-radius: 8px;
   box-shadow: inset 0 0 0 1px #b6acca99;
+}
+.context-select,
+.detail-select {
+  border-radius: 8px;
 }
 .threads summary {
   display: flex;
@@ -353,12 +372,30 @@
 .top-actions {
   margin-left: auto;
 }
+.workspace :is(.arrows, .top-actions) {
+  border-radius: 999px;
+}
+.top-actions {
+  padding: 2px;
+}
+.top-actions button {
+  min-height: 31px;
+  min-width: 31px;
+  border-radius: 999px;
+}
 .ready {
-  width: 7px;
-  height: 7px;
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.ready::before {
+  content: "";
+  width: 11px;
+  height: 11px;
   background: var(--success);
   border-radius: 50%;
-  margin: 0 6px;
 }
 .toolbar-center {
   flex: 1;
@@ -614,13 +651,38 @@
   display: flex;
   align-items: center;
   gap: 5px;
+  min-height: 27px;
+  padding: 0 7px;
+  border-radius: 999px;
   color: var(--quiet);
   font-size: 11px;
 }
-.count progress {
-  width: 23px;
-  height: 5px;
-  accent-color: var(--accent);
+.count-dial {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: conic-gradient(var(--success) var(--used, 0%), #ffffff30 0);
+}
+.context-select,
+.detail-select {
+  border-radius: 999px;
+  padding-inline: 5px;
+}
+.composer-controls button {
+  border-radius: 50%;
+}
+.composer-controls .submit:disabled {
+  background: #ffffff30;
+  color: #e2dce7;
+  opacity: 0.78;
+}
+@media (hover: hover) {
+  .top-actions button:hover:not(:disabled),
+  .arrows button:hover:not(:disabled),
+  .ready:hover,
+  .composer-controls :is(.count, .context-select, .detail-select, .add-command):hover {
+    background: #ffffff14;
+  }
 }
 .commands {
   position: absolute;
@@ -679,41 +741,90 @@
   font-weight: 650;
 }
 .welcome .shortcuts {
+  position: relative;
   margin-top: clamp(20px, 5vh, 43px);
 }
 .welcome .shortcuts button {
   border-radius: 999px;
 }
-.shortcuts button:hover,
 .follow-ups button:hover {
   border-color: var(--accent);
 }
-.shortcuts button span {
+.shortcut-icon {
   display: grid;
   place-items: center;
   width: 21px;
   height: 21px;
-  border-radius: 6px;
+  border-radius: 50%;
   color: var(--shortcut, var(--accent));
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
-.shortcuts [data-symbol="projects"] {
+.shortcuts [data-shortcut="projects"] {
   --shortcut: #58a8ff;
 }
-.shortcuts [data-symbol="skills"] {
+.shortcuts [data-shortcut="skills"] {
   --shortcut: #c58bff;
 }
-.shortcuts [data-symbol="services"] {
+.shortcuts [data-shortcut="services"] {
   --shortcut: #ffad52;
 }
-.shortcuts [data-symbol="socials"] {
+.shortcuts [data-shortcut="socials"] {
   --shortcut: #58d7ee;
 }
-.shortcuts [data-symbol="about"] {
+.shortcuts [data-shortcut="about"] {
   --shortcut: #57d98e;
 }
-.shortcuts [data-symbol="surprise"] {
+.shortcuts [data-shortcut="surprise"] {
   --shortcut: #e48bf2;
+}
+.shortcut-hint {
+  position: absolute;
+  z-index: 1;
+  inset: auto auto calc(100% + 6px) 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  max-width: min(94%, 28rem);
+  padding: 4px 9px;
+  border: 1px solid color-mix(in srgb, var(--shortcut, var(--accent)) 70%, transparent);
+  border-radius: 999px;
+  background: #28272e;
+  color: var(--text);
+  font-size: 11px;
+  opacity: 0;
+  pointer-events: none;
+}
+.shortcut-hint svg {
+  flex: none;
+  color: var(--shortcut, var(--accent));
+}
+.welcome .shortcuts button:focus-visible {
+  outline: 0;
+  border-color: var(--shortcut, var(--accent));
+  box-shadow: 0 0 0 1px var(--shortcut, var(--accent));
+}
+@media (hover: hover) {
+  .welcome .shortcuts button:hover {
+    border-color: var(--shortcut, var(--accent));
+    background: #2a2931;
+    box-shadow: 0 0 15px color-mix(in srgb, var(--shortcut, var(--accent)) 31%, transparent);
+  }
+  .welcome .shortcuts button:hover[data-shortcut="surprise"] {
+    border-color: transparent;
+    background:
+      linear-gradient(#2a2931, #2a2931) padding-box,
+      linear-gradient(110deg, #ffae46, #ff4384 48%, #4aa3ff) border-box;
+  }
+  .shortcuts button:hover .shortcut-hint {
+    opacity: 1;
+  }
+}
+@media (forced-colors: active) {
+  .welcome .shortcuts button:focus-visible {
+    outline: 2px solid Highlight;
+  }
 }
 .thread-link button svg {
   width: 14px;
@@ -1330,7 +1441,7 @@
     padding-inline: 5px;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 760px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1364,7 +1475,7 @@
     padding-inline: 16px;
   }
 }
-@media (max-width: 620px) {
+@media (max-width: 860px) {
   .has-catalog .workspace-bar {
     flex-wrap: wrap;
     height: auto;
@@ -1385,6 +1496,8 @@
     max-width: 100%;
     overflow: auto;
   }
+}
+@media (max-width: 620px) {
   .workspace-bar {
     height: 52px;
   }
@@ -1415,7 +1528,7 @@
   }
   .detail-select > span,
   .detail-select > svg:first-child,
-  .count progress {
+  .count-dial {
     display: none;
   }
   .shortcuts {

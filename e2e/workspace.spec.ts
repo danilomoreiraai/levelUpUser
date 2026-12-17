@@ -96,3 +96,68 @@ test("uses a rounded outer focus indicator on every workspace search field", asy
     "rgba(182, 172, 202, 0.6)",
   );
 });
+
+test("remembers the desktop sidebar choice and keeps the mobile drawer independent", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 896, height: 820 });
+  await page.goto("/");
+  const collapse = page.getByRole("button", { name: "Collapse sidebar" });
+  const expand = page.getByRole("button", { name: "Open sidebar" });
+  await expect(collapse).toBeVisible();
+  await collapse.click();
+  await expect(expand).toBeFocused();
+  await page.reload();
+  await expect(expand).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 820 });
+  await expand.click();
+  await expect(collapse).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(expand).toBeFocused();
+
+  await page.setViewportSize({ width: 896, height: 820 });
+  await expect(expand).toBeVisible();
+  await expand.click();
+  await expect(collapse).toBeFocused();
+  await page.reload();
+  await expect(collapse).toBeVisible();
+});
+
+test("shows separate capsule filters and highlights the selected one", async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 820 });
+  await page.goto("/");
+  const all = page.getByRole("button", { name: "All", exact: true });
+  const favorites = page.getByRole("button", { name: "Favorites", exact: true });
+  const tags = page.getByRole("combobox", { name: "Tags" });
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  for (const chip of [all, favorites, tags.locator("..")]) {
+    await expect(chip).toHaveCSS("border-top-left-radius", "999px");
+  }
+  await expect(all).toHaveCSS("background-image", /218, 0, 69/);
+  await favorites.click();
+  await expect(favorites).toHaveAttribute("aria-pressed", "true");
+  await expect(favorites).toHaveCSS("background-image", /218, 0, 69/);
+  await expect(all).toHaveAttribute("aria-pressed", "false");
+});
+
+test("uses a restrained hover surface and a tinted halo for desktop shortcuts", async ({
+  page,
+}) => {
+  const hasHover = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+  test.skip(!hasHover, "Hover appearance is limited to devices with a pointer.");
+  await page.goto("/");
+  const shortcut = page.getByRole("button", { name: "Surprise me", exact: true });
+  await expect(shortcut.locator(".shortcut-hint")).toHaveCSS("opacity", "0");
+  await shortcut.hover();
+  await expect(shortcut).toHaveCSS("background-image", /255, 174, 70/);
+  await expect(shortcut.locator(".shortcut-hint")).toHaveCSS("opacity", "1");
+
+  const status = page.locator(".ready");
+  await status.hover();
+  await expect(status).toHaveCSS("background-color", "rgba(255, 255, 255, 0.08)");
+  const count = page.locator(".count");
+  await count.hover();
+  await expect(count).toHaveCSS("background-color", "rgba(255, 255, 255, 0.08)");
+  await expect(shortcut.locator(".shortcut-hint")).toHaveCSS("opacity", "0");
+});

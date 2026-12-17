@@ -240,7 +240,8 @@ export function HomePage(props: Props) {
             <button
               type="button"
               key={s.id}
-              title={s.description[locale]}
+              data-shortcut={s.icon}
+              aria-describedby={`shortcut-hint-${s.id}`}
               onClick={() => {
                 const surprise =
                   s.id === "surprise" && data.guides.length
@@ -249,10 +250,14 @@ export function HomePage(props: Props) {
                 send(surprise.description[locale]);
               }}
             >
-              <span data-symbol={s.icon}>
+              <span className="shortcut-icon">
                 <Mark name={s.icon} size={14} />
               </span>
               {s.title[locale]}
+              <span aria-hidden="true" className="shortcut-hint" id={`shortcut-hint-${s.id}`}>
+                <SparksSolid aria-hidden="true" width={13} height={13} />
+                {s.description[locale]}
+              </span>
             </button>
           ))}
         </div>

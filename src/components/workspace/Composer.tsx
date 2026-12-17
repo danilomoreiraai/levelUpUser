@@ -1,5 +1,5 @@
 import { ArrowUp, Folder, IosSettings, NavArrowDown, Plus, Terminal } from "iconoir-react";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { Actions } from "@/lib/threads";
 
 export type Preferences = {
@@ -153,7 +153,17 @@ export function Composer({
             </select>
           </label>
           <div className="count" title={pt ? "Espaço usado" : "Characters used"}>
-            <progress max="2000" value={value.length} />
+            <progress
+              className="sr-only"
+              aria-label={pt ? "Espaço usado" : "Characters used"}
+              max="2000"
+              value={value.length}
+            />
+            <span
+              className="count-dial"
+              aria-hidden="true"
+              style={{ "--used": `${value.length / 20}%` } as CSSProperties}
+            />
             {Math.ceil(value.length / 20)}%
           </div>
           <label className="detail-select">
