@@ -40,6 +40,7 @@ try {
   app = await createApp({
     database,
     origin: origin.origin,
+    siteOrigin: process.env.LEVELUP_SITE_ORIGIN || process.env.VITE_LEVELUP_SITE_ORIGIN,
     passwordHash,
     release: process.env.APP_RELEASE ?? "development",
     clientDirectory: fileURLToPath(new URL("../client", import.meta.url)),

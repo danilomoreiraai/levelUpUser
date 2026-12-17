@@ -20,4 +20,8 @@
     <loc>https://levelupuser.com/terms</loc>
     <priority>0.3</priority>
   </url>
+  <url><loc>https://levelupuser.com/skills</loc></url>
+  <url><loc>https://levelupuser.com/contact</loc></url>
+  <url><loc>https://levelupuser.com/about</loc></url>
+  <url><loc>https://levelupuser.com/explore</loc></url>
 </urlset>

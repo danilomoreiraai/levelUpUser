@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { projects } from "@/data/projects";
+import { initialPortfolio } from "@/data/portfolio";
 
 describe("projects", () => {
   it("highlights Skip The Trip as the first active project", () => {
-    const activeProjects = projects.filter((project) => project.phase === "inProgress");
+    const activeProjects = initialPortfolio.projects.filter(
+      (project) => project.status === "active",
+    );
 
     expect(activeProjects[0]).toMatchObject({
-      title: "Skip The Trip",
-      status: "In progress",
+      title: { en: "Skip The Trip" },
+      status: "active",
       url: "https://skipthetrip.info",
     });
   });

@@ -283,6 +283,17 @@ describe.skipIf(!databaseUrl)("Personal Link API with PostgreSQL", () => {
     expect((await app.inject({ url: otherBase, headers })).statusCode).toBe(401);
     expect((await app.inject({ url: "/api/client/pages", headers })).statusCode).toBe(404);
     expect((await app.inject({ url: "/api/admin/pages", headers })).statusCode).toBe(401);
+    expect((await app.inject({ url: "/api/admin/portfolio", headers })).statusCode).toBe(401);
+    expect((await app.inject({ url: "/api/client/portfolio", headers })).statusCode).toBe(404);
+    for (const action of ["draft", "publish", "restore"]) {
+      const forbidden = await app.inject({
+        method: action === "draft" ? "PUT" : "POST",
+        url: `/api/admin/portfolio/${action}`,
+        headers,
+        payload: { revision: 1 },
+      });
+      expect(forbidden.statusCode).toBe(401);
+    }
     expect((await issue("POST", clientCookie)).statusCode).toBe(401);
     expect((await issue("DELETE", clientCookie)).statusCode).toBe(401);
 

@@ -13,6 +13,14 @@ npm run dev
 
 The development server prints its local URL, normally `http://localhost:5173`.
 
+## Conversational portfolio
+
+The workspace supports Portuguese and English. Questions, conversation history and brief editing run in the browser. History is session-only unless the visitor selects **Remember on this device**. The interpreter reads the same published portfolio as the Apps, Skills, Services and Contacts views. The browser does not need a model API or credentials.
+
+The owner manages both languages and the conversation rules under **Portfólio** in the existing Personal Link admin. Save drafts to preview them, publish the reviewed draft, or restore the previous publication. Personal Link client sessions cannot use this editor.
+
+For a local end-to-end preview, run Personal Link against a disposable PostgreSQL database and configure `VITE_LEVELUP_SITE_ORIGIN` at build time and `LEVELUP_SITE_ORIGIN` at runtime to the website origin. Set `VITE_PERSONAL_LINK_ORIGIN` for the site build and `PERSONAL_LINK_ORIGIN` for the production static server. Local Vite development uses `VITE_PERSONAL_LINK_ORIGIN` for its proxy and the preview handshake. Origin values include the scheme and port, with no route.
+
 ## Required delivery workflow
 
 Every code or documentation change starts with a GitHub issue containing scope and acceptance
@@ -48,7 +56,7 @@ configured.
 - Route components are lazy-loaded and use an accessible skeleton/progress fallback.
 - Route entry and exit transitions use Motion and respect `prefers-reduced-motion`.
 - Project thumbnails use native lazy loading, asynchronous decoding, skeletons, and fade-in motion.
-- Persistent navigation uses liquidGL with a capability-based fallback when WebGL is unavailable.
+- The workspace uses CSS surfaces and adapts the sidebar to the viewport.
 
 ## Privacy and consent
 
@@ -99,6 +107,8 @@ the production build and browser journeys. After a successful push CI run on `ma
 images** publishes a commit-tagged image for each application and records the immutable digests
 in the job summary. A release requires manual promotion of the chosen digest in Coolify.
 
+Promote the Personal Link image first and verify its readiness after the additive portfolio migration. Confirm the admin and public endpoints use the expected release. Record both current digests and take a database backup before promotion. Before the new portfolio goes live, publish and preview its initial content in the owner panel. Restore the previous image digests if needed and retain the additive table. Content rollback is available in the admin after a second distinct publication.
+
 The portfolio runs as a Compose service on port 3000. Record its existing image and settings
 before promotion, replace the portfolio image with the digest from the job summary, and deploy
 the service. Verify `/release.json` returns the expected commit and check the user-facing changes.
@@ -113,12 +123,12 @@ The current static server returns one-year immutable caching for Vite's hashed `
 for release metadata, and revalidation for SPA HTML. Missing assets return 404 instead of the HTML
 fallback. This prevents browsers from interpreting an HTML fallback as a JavaScript module.
 
-For the lowest cold-start latency, deploy the same build to Cloudflare Pages with build command
+For a static build with the bundled catalog only, use Cloudflare Pages with build command
 `npm run build` and output directory `dist`. The committed `public/_headers` file applies the same
 cache policy on Pages. Pages' default SPA routing preserves direct navigation, while
 `public/assets/404.html` prevents missing hashed chunks from being rewritten to `index.html`.
-Validate the preview deployment, environment variables, consent flows, custom domain, and rollback
-before changing the active Coolify service.
+The live catalog proxy and private panel preview require the Node server. Validate the preview,
+environment variables, consent, custom domain, and rollback before promoting the active service.
 
 The production build enforces a 120 KiB gzip budget for the entry JavaScript bundle. Override
 `MAX_ENTRY_GZIP_BYTES` only for an investigated, documented exception.

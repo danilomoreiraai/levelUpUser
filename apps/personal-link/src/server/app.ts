@@ -8,11 +8,13 @@ import type { Database, EditorAccess } from "./database.js";
 import { RequestError } from "./errors.js";
 import { readImage } from "./images.js";
 import { instagramProfileUsername, instagramUsername } from "./instagram.js";
+import { readPortfolio, siteFrameSource } from "./portfolio.js";
 import { object, readContent, readRevision, readSlug, validSlug } from "./validation.js";
 
 type Options = {
   database: Database;
   origin: string;
+  siteOrigin?: string;
   passwordHash: string;
   release: string;
   clientDirectory?: string;
@@ -78,6 +80,7 @@ export async function createApp(options: Options) {
       directives: {
         connectSrc: ["'self'"],
         frameAncestors: ["'none'"],
+        frameSrc: [siteFrameSource(options.siteOrigin, secureCookies)],
         imgSrc: ["'self'", "data:", "blob:"],
         scriptSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
@@ -184,6 +187,26 @@ export async function createApp(options: Options) {
   });
 
   const protectedRoute = { onRequest: requireSession };
+  app.get("/api/admin/portfolio", protectedRoute, async () => database.getPortfolioEditor());
+  app.put(
+    "/api/admin/portfolio/draft",
+    { ...protectedRoute, bodyLimit: 5 * 1024 * 1024 },
+    async (request) => {
+      const { revision, draft } = object(request.body);
+      return database.updatePortfolio(readRevision(revision), await readPortfolio(draft));
+    },
+  );
+  for (const action of ["publish", "restore"] as const) {
+    app.post(`/api/admin/portfolio/${action}`, protectedRoute, async (request) =>
+      database.updatePortfolio(readRevision(object(request.body).revision), action),
+    );
+  }
+  app.get("/api/public/portfolio", async () => {
+    const portfolio = await database.getPublicPortfolio();
+    if (!portfolio) throw new RequestError(404, "Portfólio ainda não publicado.");
+    return portfolio;
+  });
+
   app.get("/api/admin/pages", protectedRoute, async () => database.listPages());
   app.post("/api/admin/pages", protectedRoute, async (request, reply) => {
     const page = await database.createPage(readSlug(object(request.body).slug));
