@@ -36,6 +36,15 @@ test("edits, previews and publishes a shareable page on the visitor's local them
   expect(staticResponse.status()).toBe(200);
   expect(staticResponse.headers()["cache-control"]).toContain("immutable");
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await expect(page.getByRole("heading", { name: "Painel de páginas de links" })).toBeVisible();
+  const expand = page.getByRole("button", { name: "Abrir menu" });
+  if (await expand.isVisible()) await expand.click();
+  const collapse = page.getByRole("button", { name: "Recolher menu" });
+  await expect(collapse).toHaveAttribute("aria-expanded", "true");
+  await collapse.click();
+  await expect(expand).toHaveAttribute("aria-expanded", "false");
+  await expand.click();
+
   const portfolioOrigin = process.env.VITE_LEVELUP_SITE_ORIGIN;
   if (portfolioOrigin) {
     const navigation = page.getByRole("navigation", { name: "Navegação do LevelUp User" });
@@ -72,6 +81,7 @@ test("edits, previews and publishes a shareable page on the visitor's local them
       name: "Páginas de links",
     }),
   ).toHaveAttribute("aria-current", "page");
+  await page.getByRole("button", { name: "Nova página" }).click();
   await page.getByLabel("Endereço da página").fill(slug);
   await page.getByRole("button", { name: "Criar página" }).click();
   await expect(page.getByRole("heading", { name: "Editar página" })).toBeFocused();
@@ -255,6 +265,18 @@ test("edits, previews and publishes a shareable page on the visitor's local them
   for (const url of [publicPath, apiPath, initialAvatar, initialBackground]) {
     expect((await page.request.get(url)).status()).toBe(404);
   }
+
+  await page.getByRole("button", { name: "Minhas páginas" }).click();
+  const search = page.getByRole("searchbox", { name: "Buscar páginas" });
+  await search.fill(slug);
+  const savedPages = page.getByRole("region", { name: "Páginas salvas" });
+  const card = savedPages.getByRole("button", { name: new RegExp(slug) });
+  await expect(savedPages.getByRole("button")).toHaveCount(1);
+  await card.click();
+  await expect(page.getByRole("heading", { name: "Editar página" })).toBeVisible();
+  await page.getByRole("button", { name: "Minhas páginas" }).click();
+  await expect(search).toHaveValue(slug);
+  await expect(card).toBeVisible();
 });
 
 test("shares single-page editing without granting administrator access", async ({
@@ -268,6 +290,7 @@ test("shares single-page editing without granting administrator access", async (
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByLabel("Senha do painel").fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: "Nova página" }).click();
   await page.getByLabel("Endereço da página").fill(slug);
   await page.getByRole("button", { name: "Criar página" }).click();
   await page.getByRole("button", { name: "Gerar link de edição" }).click();
@@ -344,6 +367,7 @@ test("imports a photo using an Instagram profile link without changing the displ
   await page.goto("/admin");
   await page.getByLabel("Senha do painel").fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: "Nova página" }).click();
   await page.getByLabel("Endereço da página").fill(slug);
   await page.getByRole("button", { name: "Criar página" }).click();
   await page.getByLabel("Nome de usuário (@)").fill("@meu-projeto");
