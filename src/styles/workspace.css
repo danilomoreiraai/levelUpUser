@@ -588,7 +588,33 @@
 .shortcuts button span {
   display: grid;
   place-items: center;
-  color: var(--accent);
+  width: 21px;
+  height: 21px;
+  border-radius: 6px;
+  color: var(--shortcut, var(--accent));
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.shortcuts [data-symbol="projects"] {
+  --shortcut: #58a8ff;
+}
+.shortcuts [data-symbol="skills"] {
+  --shortcut: #c58bff;
+}
+.shortcuts [data-symbol="services"] {
+  --shortcut: #ffad52;
+}
+.shortcuts [data-symbol="socials"] {
+  --shortcut: #58d7ee;
+}
+.shortcuts [data-symbol="about"] {
+  --shortcut: #57d98e;
+}
+.shortcuts [data-symbol="surprise"] {
+  --shortcut: #e48bf2;
+}
+.thread-link button svg {
+  width: 14px;
+  height: 14px;
 }
 .conversation {
   height: 100%;

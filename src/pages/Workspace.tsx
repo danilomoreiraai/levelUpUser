@@ -1,12 +1,5 @@
 import "@fontsource-variable/inter";
-import {
-  ArrowClockwise,
-  CaretLeft,
-  CaretRight,
-  Globe,
-  Info,
-  SidebarSimple,
-} from "@phosphor-icons/react";
+import { Globe, InfoCircle, LayoutLeft, NavArrowLeft, NavArrowRight, Refresh } from "iconoir-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Route, Routes, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { RouteLoadingState } from "@/components/feedback/RouteLoadingState";
@@ -264,7 +257,7 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
               if (matchMedia("(max-width: 900px)").matches) setDrawer(true);
             }}
           >
-            <SidebarSimple size={22} />
+            <LayoutLeft width={22} height={22} />
           </button>
           <div className="glass arrows">
             <button
@@ -273,7 +266,7 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
               disabled={!back}
               onClick={() => navigate(-1)}
             >
-              <CaretLeft size={18} />
+              <NavArrowLeft width={18} height={18} />
             </button>
             <button
               type="button"
@@ -281,7 +274,7 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
               disabled={!forward}
               onClick={() => navigate(1)}
             >
-              <CaretRight size={18} />
+              <NavArrowRight width={18} height={18} />
             </button>
           </div>
           {category && <div className="toolbar-center">{toolbar}</div>}
@@ -291,7 +284,7 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
               title={pt ? "Switch to English" : "Mudar para português"}
               onClick={() => setLocale(pt ? "en" : "pt")}
             >
-              <Globe size={17} />
+              <Globe width={17} height={17} />
               {locale.toUpperCase()}
             </button>
             {category ? (
@@ -303,7 +296,7 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
                   setSearch("");
                 }}
               >
-                <ArrowClockwise size={18} />
+                <Refresh width={18} height={18} />
               </button>
             ) : (
               <>
@@ -316,7 +309,7 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
                   title={pt ? "Sobre a experiência" : "About the experience"}
                   onClick={() => navigate(routes.about)}
                 >
-                  <Info size={20} />
+                  <InfoCircle width={20} height={20} />
                 </button>
               </>
             )}

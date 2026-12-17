@@ -1,4 +1,4 @@
-import { ArrowsDownUp, ArrowUpRight, GridFour, List, Plus, X } from "@phosphor-icons/react";
+import { ArrowUpRight, List, Plus, Sort, ViewGrid, Xmark } from "iconoir-react";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Tile } from "@/components/workspace/Marks";
@@ -45,7 +45,7 @@ function Details({
         aria-label={pt ? "Fechar" : "Close"}
         onClick={close}
       >
-        <X size={20} />
+        <Xmark width={20} height={20} />
       </button>
       <Tile item={item} />
       <h2>{item.title[locale]}</h2>
@@ -156,7 +156,7 @@ export function Catalog(props: Props) {
           className="primary"
           onClick={() => send(kind === "skills" ? "/skills" : "/brief")}
         >
-          <Plus size={16} weight="bold" />
+          <Plus width={16} height={16} />
           {kind === "skills"
             ? pt
               ? "Explorar skills"
@@ -171,7 +171,7 @@ export function Catalog(props: Props) {
           {rows.length} {rows.length === 1 ? "item" : pt ? "itens" : "items"}
         </span>
         <button type="button" className="sort" aria-pressed={sort} onClick={() => setSort(!sort)}>
-          <ArrowsDownUp size={14} />
+          <Sort width={14} height={14} />
           {sort ? (pt ? "Nome (A–Z)" : "Name (A–Z)") : pt ? "Destaques" : "Featured"}
         </button>
         <div className="views">
@@ -181,7 +181,7 @@ export function Catalog(props: Props) {
             aria-label={pt ? "Grade" : "Grid"}
             onClick={() => setList(false)}
           >
-            <GridFour size={14} />
+            <ViewGrid width={14} height={14} />
           </button>
           <button
             type="button"
@@ -189,7 +189,7 @@ export function Catalog(props: Props) {
             aria-label={pt ? "Lista" : "List"}
             onClick={() => setList(true)}
           >
-            <List size={15} />
+            <List width={15} height={15} />
           </button>
         </div>
       </div>
@@ -282,7 +282,7 @@ export function Catalog(props: Props) {
                     target="_blank"
                   >
                     {inner}
-                    <ArrowUpRight size={15} />
+                    <ArrowUpRight width={15} height={15} />
                   </a>
                 ) : (
                   <button

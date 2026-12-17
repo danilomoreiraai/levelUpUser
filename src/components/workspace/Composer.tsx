@@ -1,11 +1,4 @@
-import {
-  ArrowUp,
-  CaretDown,
-  FolderSimple,
-  Plus,
-  SlidersHorizontal,
-  Terminal,
-} from "@phosphor-icons/react";
+import { ArrowUp, Folder, IosSettings, NavArrowDown, Plus, Terminal } from "iconoir-react";
 import { useEffect, useRef, useState } from "react";
 import type { Actions } from "@/lib/threads";
 
@@ -70,7 +63,7 @@ export function Composer({
               key={cmd}
               onClick={() => submit(cmd)}
             >
-              <Terminal size={16} />
+              <Terminal width={16} height={16} />
               <code>{cmd}</code>
               <span>{description}</span>
             </button>
@@ -139,10 +132,10 @@ export function Composer({
               input.current?.focus();
             }}
           >
-            <Plus size={19} weight="bold" />
+            <Plus width={19} height={19} />
           </button>
           <label className="context-select">
-            <FolderSimple size={17} />
+            <Folder width={17} height={17} />
             <span>
               {data.projects.find((item) => item.id === project)?.title[locale] || data.brand}
             </span>
@@ -164,7 +157,7 @@ export function Composer({
             {Math.ceil(value.length / 20)}%
           </div>
           <label className="detail-select">
-            <SlidersHorizontal size={16} />
+            <IosSettings width={16} height={16} />
             <span>{pt ? "Resposta" : "Reply"}</span>
             <b>
               {detail === "auto"
@@ -177,7 +170,7 @@ export function Composer({
                     ? "Detalhada"
                     : "Detailed"}
             </b>
-            <CaretDown size={13} weight="bold" />
+            <NavArrowDown width={13} height={13} />
             <select
               aria-label={pt ? "Formato da resposta" : "Response length"}
               value={detail}
@@ -194,7 +187,7 @@ export function Composer({
             className="submit"
             title={pt ? "Enviar" : "Send"}
           >
-            <ArrowUp weight="bold" size={17} />
+            <ArrowUp width={17} height={17} />
           </button>
         </div>
       </form>

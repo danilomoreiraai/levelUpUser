@@ -1,4 +1,4 @@
-import { ArrowUpRight, Chats, Check, Copy, MagnifyingGlass, Sparkle } from "@phosphor-icons/react";
+import { ArrowUpRight, ChatLines, Check, Copy, Search, SparksSolid } from "iconoir-react";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -90,13 +90,13 @@ function Response({
     <article className="turn" ref={el} lang={locale}>
       <p className="question">{turn.question}</p>
       <div className="agent-name">
-        <Sparkle weight="fill" size={18} />
+        <SparksSolid width={18} height={18} />
         {data.brand}
       </div>
       {!!lists.length && (
         <details className="trace">
           <summary>
-            <MagnifyingGlass size={14} />
+            <Search width={14} height={14} />
             {pt ? "Consulta em " : "Searched "}
             {lists.join(", ")} <span>· {turn.results.length}</span>
           </summary>
@@ -136,7 +136,7 @@ function Response({
                     <strong>{item.title[locale]}</strong>
                     <small>{item.description[locale]}</small>
                   </span>
-                  <ArrowUpRight size={16} />
+                  <ArrowUpRight width={16} height={16} />
                 </>
               );
               const key = list + ":" + id;
@@ -251,7 +251,7 @@ export function HomePage(props: Props) {
             onClick={() => (recent ? onResume(recent) : send(opener.description[locale]))}
           >
             <span>
-              <Chats size={24} />
+              <ChatLines width={24} height={24} />
             </span>
             <span>
               {recent

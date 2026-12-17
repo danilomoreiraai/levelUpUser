@@ -1,4 +1,4 @@
-import { ArrowUpRight, CaretRight, MagnifyingGlass } from "@phosphor-icons/react";
+import { ArrowUpRight, NavArrowRight, Search } from "iconoir-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ProfilePhoto } from "@/components/avatar/ProfilePhoto";
@@ -79,7 +79,7 @@ export function Explore({ data, locale, send, about }: Actions & { about?: boole
         <div className="guide-search">
           <h2>{pt ? "Por onde você quer começar?" : "What would you like to explore?"}</h2>
           <label>
-            <MagnifyingGlass size={15} />
+            <Search width={15} height={15} />
             <input
               type="search"
               aria-label={pt ? "Buscar perguntas" : "Search prompts"}
@@ -113,7 +113,7 @@ export function Explore({ data, locale, send, about }: Actions & { about?: boole
                   <b>{guide.title[locale]}</b>
                   <small>{guide.description[locale]}</small>
                 </span>
-                <CaretRight size={17} />
+                <NavArrowRight width={17} height={17} />
               </button>
             ))}
           </div>
@@ -173,7 +173,7 @@ export function Explore({ data, locale, send, about }: Actions & { about?: boole
           <button key={guide.id} type="button" onClick={() => send(guide.description[locale])}>
             <span>
               <Tile item={guide} />
-              <ArrowUpRight size={14} />
+              <ArrowUpRight width={14} height={14} />
             </span>
             <b>{guide.title[locale]}</b>
             <small>{guide.description[locale]}</small>

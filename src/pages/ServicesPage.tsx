@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight } from "iconoir-react";
 import { Link } from "react-router-dom";
 import { Tile } from "@/components/workspace/Marks";
 import { type Entry, initialPortfolio, isPortfolioUrl, type Locale } from "@/data/portfolio";
@@ -22,7 +22,7 @@ export function ServicesPage({
             <span className="card-row">
               <Tile item={item} />
               <strong>{item.title[locale]}</strong>
-              <ArrowUpRight size={17} />
+              <ArrowUpRight width={17} height={17} />
             </span>
             <span className="description">{item.description[locale]}</span>
             <span className="status" data-state={item.status}>

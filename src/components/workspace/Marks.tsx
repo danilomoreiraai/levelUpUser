@@ -7,76 +7,83 @@ import Vite from "@icons-pack/react-simple-icons/icons/SiVite";
 import {
   AppWindow,
   ArrowUpRight,
-  Barbell,
-  CalendarDots,
+  Calendar,
   Car,
-  ChatCircleDots,
+  ChatBubbleEmpty,
   Code,
   Compass,
-  Envelope,
-  GithubLogo,
+  Flash,
+  Github,
   Globe,
   GraduationCap,
-  House,
-  InstagramLogo,
-  Lightning,
-  LinkedinLogo,
+  Group,
+  Gym,
+  HomeSimple,
+  Instagram,
+  Linkedin,
   Link as LinkIcon,
-  MapPin,
-  MoonStars,
-  PuzzlePiece,
+  Mail,
+  MoonSat,
+  Pin,
+  Puzzle,
   QrCode,
-  Sparkle,
-  StarFour,
-  TiktokLogo,
+  Spark,
+  Sparks,
+  Tiktok,
   User,
-  Users,
-  XLogo,
-  YoutubeLogo,
-} from "@phosphor-icons/react";
+  X,
+  Youtube,
+} from "iconoir-react";
 import type { Entry } from "@/data/portfolio";
 
-const marks = {
+const technologyIcons = {
   react: ReactMark,
   typescript: TypeScript,
   router: Router,
   sentry: Sentry,
   tailwind: Tailwind,
   vite: Vite,
-  github: GithubLogo,
-  linkedin: LinkedinLogo,
-  instagram: InstagramLogo,
-  youtube: YoutubeLogo,
-  tiktok: TiktokLogo,
-  x: XLogo,
+};
+const marks = {
+  github: Github,
+  linkedin: Linkedin,
+  instagram: Instagram,
+  youtube: Youtube,
+  tiktok: Tiktok,
+  x: X,
   projects: AppWindow,
-  skills: Lightning,
-  contacts: Envelope,
-  services: PuzzlePiece,
-  socials: Users,
+  skills: Flash,
+  contacts: Mail,
+  services: Puzzle,
+  socials: Group,
   about: User,
   help: GraduationCap,
   code: Code,
   globe: Globe,
-  fitness: Barbell,
+  fitness: Gym,
   car: Car,
-  moon: MoonStars,
-  calendar: CalendarDots,
+  moon: MoonSat,
+  calendar: Calendar,
   link: LinkIcon,
   qr: QrCode,
-  trip: MapPin,
-  home: House,
-  brief: ChatCircleDots,
-  surprise: Sparkle,
-  agent: StarFour,
+  trip: Pin,
+  home: HomeSimple,
+  brief: ChatBubbleEmpty,
+  surprise: Sparks,
+  agent: Spark,
   explore: Compass,
   external: ArrowUpRight,
 };
+const technologyNames = Object.keys(technologyIcons);
 const availableIcons = Object.keys(marks);
 
 export function Mark({ name, size = 18 }: { name: string; size?: number }) {
   const Icon = availableIcons.includes(name) ? marks[name as keyof typeof marks] : AppWindow;
-  return <Icon size={size} aria-hidden="true" />;
+  if (technologyNames.includes(name)) {
+    const BrandIcon = technologyIcons[name as keyof typeof technologyIcons];
+    return <BrandIcon size={size} aria-hidden="true" />;
+  }
+  return <Icon width={size} height={size} aria-hidden="true" />;
 }
 
 export function Tile({ item }: { item: Entry }) {

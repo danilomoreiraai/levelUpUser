@@ -1,18 +1,19 @@
 import {
-  CalendarDots,
-  CaretDown,
+  Bin,
+  Calendar,
   Compass,
-  DotsThree,
-  FadersHorizontal,
-  Lightning,
+  EditPencil,
+  FilterList,
+  Flash,
+  Group,
+  LayoutLeft,
   Link as LinkMark,
-  MagnifyingGlass,
-  NotePencil,
-  SidebarSimple,
+  MoreHoriz,
+  NavArrowDown,
+  Search,
   Star,
-  Trash,
-  Users,
-} from "@phosphor-icons/react";
+  StarSolid,
+} from "iconoir-react";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { ProfilePhoto } from "@/components/avatar/ProfilePhoto";
@@ -60,11 +61,11 @@ export function Sidebar({
   );
   const today = new Date().setHours(0, 0, 0, 0);
   const menu = [
-    [routes.skills, "Skills", Lightning],
-    [routes.projects, "Apps", Users],
-    [routes.services, pt ? "Serviços" : "Services", CalendarDots],
+    [routes.skills, "Skills", Flash],
+    [routes.projects, "Apps", Group],
+    [routes.services, pt ? "Serviços" : "Services", Calendar],
     [routes.contact, pt ? "Contatos e redes" : "Contacts & socials", LinkMark],
-    [routes.about, pt ? "Sobre" : "About", DotsThree],
+    [routes.about, pt ? "Sobre" : "About", MoreHoriz],
   ] as const;
   const tags = [...new Set(threads.flatMap((t) => t.turns.map((m) => m.intent)))];
   function remove(id: string) {
@@ -75,7 +76,7 @@ export function Sidebar({
     <aside className="sidebar">
       <div className="window-row">
         <span className="brand-lockup">
-          <Compass size={22} weight="duotone" />
+          <Compass width={22} height={22} />
           <span>
             {data.brand}
             <small>WORKSPACE</small>
@@ -88,12 +89,12 @@ export function Sidebar({
           title={pt ? "Recolher menu" : "Collapse sidebar"}
           onClick={close}
         >
-          <SidebarSimple size={22} />
+          <LayoutLeft width={22} height={22} />
         </button>
       </div>
       <div className="sidebar-scroll">
         <div className="side-search">
-          <MagnifyingGlass size={14} weight="bold" />
+          <Search width={14} height={14} />
           <input
             type="search"
             value={query}
@@ -107,7 +108,7 @@ export function Sidebar({
             title={pt ? "Opções do histórico" : "History settings"}
             onClick={() => setSettings(!settings)}
           >
-            <FadersHorizontal size={14} />
+            <FilterList width={14} height={14} />
           </button>
         </div>
         {settings && (
@@ -126,7 +127,7 @@ export function Sidebar({
                 : remember
                   ? pt
                     ? "As conversas ficam neste dispositivo."
-                    : "Chats are stored on this device."
+                    : "ChatLines are stored on this device."
                   : pt
                     ? "O histórico é apagado ao recarregar ou fechar esta aba."
                     : "History clears when you reload or close this tab."}
@@ -164,7 +165,7 @@ export function Sidebar({
             className={pathname === routes.home ? "active" : ""}
             onClick={() => openThread()}
           >
-            <NotePencil />
+            <EditPencil />
             {pt ? "Nova conversa" : "New Chat"}
           </button>
           {menu.map(([path, label, Icon]) => (
@@ -183,7 +184,7 @@ export function Sidebar({
               aria-expanded={settings}
               onClick={() => setSettings(!settings)}
             >
-              <FadersHorizontal size={14} />
+              <FilterList width={14} height={14} />
             </button>
           </div>
           <div className="thread-filters">
@@ -206,7 +207,7 @@ export function Sidebar({
             <label className="glass">
               {" "}
               {filter === "all" || filter === "favorites" ? "Tags" : filter}
-              <CaretDown size={12} weight="bold" />
+              <NavArrowDown width={12} height={12} />
               <select
                 aria-label="Tags"
                 value={tags.includes(filter) ? filter : "all"}
@@ -236,7 +237,7 @@ export function Sidebar({
               <details key={String(isToday)} open>
                 <summary>
                   {isToday ? (pt ? "Hoje" : "Today") : pt ? "Anteriores" : "Earlier"}{" "}
-                  <CaretDown size={12} />
+                  <NavArrowDown width={12} height={12} />
                 </summary>
                 {group.map((t) => (
                   <div
@@ -258,14 +259,14 @@ export function Sidebar({
                         )
                       }
                     >
-                      <Star weight={t.favorite ? "fill" : "regular"} />
+                      {t.favorite ? <StarSolid /> : <Star />}
                     </button>
                     <button
                       type="button"
                       title={pt ? "Excluir conversa" : "Delete chat"}
                       onClick={() => remove(t.id)}
                     >
-                      <Trash />
+                      <Bin />
                     </button>
                   </div>
                 ))}
@@ -283,7 +284,7 @@ export function Sidebar({
           </span>
         </NavLink>
         <NavLink to={routes.explore}>
-          <Compass weight="bold" size={16} />
+          <Compass width={16} height={16} />
           {pt ? "Explorar e aprender" : "Explore & Learn"}
         </NavLink>
       </div>

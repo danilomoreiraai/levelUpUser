@@ -1,4 +1,4 @@
-import { ShieldCheck } from "@phosphor-icons/react/dist/icons/ShieldCheck";
+import { ShieldCheck } from "iconoir-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -71,7 +71,7 @@ export function CookieConsentBanner({ pt = false }: { pt?: boolean } = {}) {
         aria-label={pt ? "Preferências de privacidade" : "Privacy choices"}
         onClick={openPreferences}
       >
-        <ShieldCheck size={17} />
+        <ShieldCheck width={17} height={17} />
       </button>
     );
   }
@@ -79,7 +79,7 @@ export function CookieConsentBanner({ pt = false }: { pt?: boolean } = {}) {
     <section className={"consent " + view} aria-label={pt ? "Cookies" : "Cookie consent"}>
       <div>
         <p>
-          <ShieldCheck size={16} /> {pt ? "Sua privacidade" : "Your privacy choices"}
+          <ShieldCheck width={16} height={16} /> {pt ? "Sua privacidade" : "Your privacy choices"}
         </p>
         {view === "banner" ? (
           <span>
