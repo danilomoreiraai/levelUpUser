@@ -27,6 +27,19 @@ As três imagens adicionais foram comparadas com o carregamento em 836 × 576, o
 - **Horizonte** — O arco e a saudação acima do campo preservam a hierarquia da segunda imagem. A primeira comparação mostrou o campo mais alto do que na referência. Reduzimos o espaçamento interno do campo e ajustamos o título. A Lua usa o ícone crescente do Iconoir. O Sol e a Lua compartilham cor e tratamento de luz. A posição é uma aproximação visual baseada no relógio local, com troca às 6h e às 18h.
 - **Foco** — O campo mantém o fundo transparente e o cursor, com um contorno discreto na borda externa quando focado. O retângulo rosa da terceira imagem foi removido. A retomada de conversas continua na barra lateral e aparece abaixo dos atalhos quando existe histórico.
 
+## Comportamentos observados na gravação
+
+| Trecho aproximado | Comportamento | Adaptação no portfólio |
+| --- | --- | --- |
+| 0:00–0:32 | A interface abre no compositor. Indicador, busca e controles aparecem conforme o contexto. | A abertura continua no chat. O indicador descreve a conversa local. |
+| 0:40–1:04 | Escolher um atalho expande categorias e cartões de sugestões abaixo do compositor. | Os atalhos abrem uma lista de perguntas relacionadas, com confirmação explícita para iniciar o chat. |
+| 1:12–1:36 | Skills usa busca, cartões compactos e detalhe de item. | O catálogo existente preserva busca, filtros e detalhes ligados a projetos. |
+| 1:36–2:16 | Apps e Connectors oferecem ações contextuais e alternância de lista e grade. | Apps e Contatos preservam os modos de visualização e usam projetos e canais do portfólio. |
+| 2:24–2:32 | A ferramenta mostra conquistas. | O portfólio usa a área do perfil e o histórico local. |
+| 2:40–3:12 | A documentação mantém a lista enquanto o detalhe aparece ao lado. | Recursos abrem um painel com a pergunta e a opção de seguir para a conversa. No celular, o painel fica em linha. |
+
+A abertura, o catálogo e a ajuda continuam com textos e elementos próprios da LevelUp User. A gravação é uma referência de fluxo. As diferenças de identidade, composição e capacidades são intencionais.
+
 final result: passed
 
 A revisão técnica vale para a adaptação da LevelUp User. A aprovação visual do responsável e a promoção em produção seguem pendentes.

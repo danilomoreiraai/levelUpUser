@@ -1604,3 +1604,110 @@
     }
   }
 }
+
+.welcome[data-exploring="true"] {
+  height: auto;
+  min-height: 100%;
+}
+.welcome .shortcuts button[aria-pressed="true"] {
+  background: #303037;
+  border-color: var(--shortcut, var(--accent));
+  color: var(--text);
+}
+.welcome .shortcuts button[aria-pressed="true"] .shortcut-hint {
+  opacity: 0;
+}
+.shortcut-options {
+  margin-top: 21px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  text-align: left;
+}
+.shortcut-options h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.shortcut-prompt-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 7px;
+}
+.shortcut-prompt-list button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 50px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-align: left;
+  font-size: 12px;
+}
+.shortcut-prompt-list button:hover {
+  background: #ffffff10;
+}
+.shortcut-prompt-list svg {
+  flex: none;
+  color: var(--accent);
+}
+.shortcut-prompt-list button > svg:last-child {
+  margin-left: auto;
+}
+.shortcut-prompt-list strong,
+.shortcut-prompt-list small {
+  display: block;
+}
+.shortcut-prompt-list small {
+  color: var(--quiet);
+}
+.guide-resources.has-resource {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 30%);
+  align-items: start;
+  gap: 14px;
+}
+.has-resource .guide-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.guide-grid button[aria-expanded="true"] > span {
+  border-color: var(--accent);
+}
+.resource-reader {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.resource-reader header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.resource-reader header button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.resource-reader h2 {
+  font-size: 18px;
+  line-height: 1.2;
+}
+.resource-reader .primary {
+  justify-self: start;
+}
+@media (max-width: 860px) {
+  .guide-resources.has-resource {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

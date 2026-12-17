@@ -201,6 +201,15 @@ export function HomePage(props: Props) {
   const { data, locale, thread, recent, onResume, send, latest } = props;
   const pt = locale === "pt";
   const horizon = useHorizon();
+  const [shortcutId, setShortcutId] = useState("");
+  const shortcut = data.shortcuts.find((item) => item.id === shortcutId);
+  const relatedGuides = shortcut
+    ? data.guides.filter((guide) => shortcut.id === "surprise" || guide.tags.includes(shortcut.id))
+    : [];
+  function startFromShortcut(prompt: string) {
+    setShortcutId("");
+    send(prompt);
+  }
   const greetings = pt
     ? { morning: "Bom dia", afternoon: "Boa tarde", night: "Boa noite" }
     : { morning: "Good morning", afternoon: "Good afternoon", night: "Good evening" };
@@ -227,7 +236,7 @@ export function HomePage(props: Props) {
       </main>
     );
   return (
-    <main className="welcome">
+    <main className="welcome" data-exploring={!!shortcut}>
       <div className="welcome-center">
         <Horizon {...horizon} />
         <h1>
@@ -241,14 +250,9 @@ export function HomePage(props: Props) {
               type="button"
               key={s.id}
               data-shortcut={s.icon}
+              aria-pressed={shortcutId === s.id}
               aria-describedby={`shortcut-hint-${s.id}`}
-              onClick={() => {
-                const surprise =
-                  s.id === "surprise" && data.guides.length
-                    ? data.guides[Math.floor(Math.random() * data.guides.length)]
-                    : s;
-                send(surprise.description[locale]);
-              }}
+              onClick={() => setShortcutId(shortcutId === s.id ? "" : s.id)}
             >
               <span className="shortcut-icon">
                 <Mark name={s.icon} size={14} />
@@ -261,6 +265,27 @@ export function HomePage(props: Props) {
             </button>
           ))}
         </div>
+        {shortcut && (
+          <section className="shortcut-options" aria-labelledby="shortcut-options-title">
+            <h2 id="shortcut-options-title">{shortcut.title[locale]}</h2>
+            <div className="shortcut-prompt-list">
+              {[shortcut, ...relatedGuides].map((item) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  onClick={() => startFromShortcut(item.description[locale])}
+                >
+                  <Mark name={item.icon} size={19} />
+                  <span>
+                    {item.id !== shortcut.id && <strong>{item.title[locale]}</strong>}
+                    <small>{item.description[locale]}</small>
+                  </span>
+                  <ArrowUpRight aria-hidden="true" width={15} height={15} />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
         {recent && (
           <button type="button" className="resume" onClick={() => onResume(recent)}>
             <span>

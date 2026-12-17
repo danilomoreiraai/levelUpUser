@@ -1,5 +1,5 @@
-import { ArrowUpRight, NavArrowRight, Search } from "iconoir-react";
-import { useState } from "react";
+import { ArrowUpRight, NavArrowRight, Search, Xmark } from "iconoir-react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ProfilePhoto } from "@/components/avatar/ProfilePhoto";
 import { Mark, Tile } from "@/components/workspace/Marks";
@@ -11,6 +11,9 @@ export function Explore({ data, locale, send, about }: Actions & { about?: boole
   const [tab, setTab] = useState(0);
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState("");
+  const [selectedResource, setSelectedResource] = useState("");
+  const resourceHeading = useRef<HTMLHeadingElement>(null);
+  const resourceTrigger = useRef<HTMLButtonElement | null>(null);
   const options = pt ? ["Descobrir", "Guias", "Recursos"] : ["Discover", "Guides", "Resources"];
   const pool = tab === 2 ? data.shortcuts : data.guides;
   const tags = Array.from(new Set(pool.flatMap((item) => item.tags)));
@@ -19,6 +22,15 @@ export function Explore({ data, locale, send, about }: Actions & { about?: boole
       (!tag || item.tags.includes(tag)) &&
       fold(item.title[locale] + " " + item.description[locale]).includes(fold(query)),
   );
+  const resource = tab === 2 ? filtered.find((item) => item.id === selectedResource) : undefined;
+  useEffect(() => {
+    if (resource) resourceHeading.current?.focus();
+  }, [resource]);
+
+  function closeResource() {
+    setSelectedResource("");
+    resourceTrigger.current?.focus();
+  }
   if (about)
     return (
       <main className="explore about-page">
@@ -68,6 +80,7 @@ export function Explore({ data, locale, send, about }: Actions & { about?: boole
                 setTab(i);
                 setTag("");
                 setQuery("");
+                setSelectedResource("");
               }}
             >
               {option}
@@ -168,17 +181,63 @@ export function Explore({ data, locale, send, about }: Actions & { about?: boole
           ))}
         </div>
       )}
-      <div className="guide-grid">
-        {filtered.map((guide) => (
-          <button key={guide.id} type="button" onClick={() => send(guide.description[locale])}>
-            <span>
-              <Tile item={guide} />
-              <ArrowUpRight width={14} height={14} />
-            </span>
-            <b>{guide.title[locale]}</b>
-            <small>{guide.description[locale]}</small>
-          </button>
-        ))}
+      <div className={resource ? "guide-resources has-resource" : "guide-resources"}>
+        <div className="guide-grid">
+          {filtered.map((guide) => (
+            <button
+              key={guide.id}
+              type="button"
+              aria-expanded={tab === 2 ? resource?.id === guide.id : undefined}
+              onClick={(event) => {
+                if (tab !== 2) {
+                  send(guide.description[locale]);
+                  return;
+                }
+                resourceTrigger.current = event.currentTarget;
+                setSelectedResource(resource?.id === guide.id ? "" : guide.id);
+              }}
+            >
+              <span>
+                <Tile item={guide} />
+                <ArrowUpRight width={14} height={14} />
+              </span>
+              <b>{guide.title[locale]}</b>
+              <small>{guide.description[locale]}</small>
+            </button>
+          ))}
+        </div>
+        {resource && (
+          <section
+            className="resource-reader"
+            aria-labelledby="resource-heading"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") closeResource();
+            }}
+          >
+            <header>
+              <Tile item={resource} />
+              <button
+                type="button"
+                className="glass"
+                aria-label={pt ? "Fechar recurso" : "Close resource"}
+                onClick={closeResource}
+              >
+                <Xmark width={18} height={18} />
+              </button>
+            </header>
+            <h2 id="resource-heading" ref={resourceHeading} tabIndex={-1}>
+              {resource.title[locale]}
+            </h2>
+            <p>{resource.description[locale]}</p>
+            <button
+              type="button"
+              className="primary"
+              onClick={() => send(resource.description[locale])}
+            >
+              {pt ? "Abrir na conversa" : "Open in chat"}
+            </button>
+          </section>
+        )}
       </div>
       {!filtered.length && (
         <p role="status">{pt ? "Nenhuma pergunta encontrada." : "No prompts found."}</p>

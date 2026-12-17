@@ -161,3 +161,46 @@ test("uses a restrained hover surface and a tinted halo for desktop shortcuts", 
   await expect(count).toHaveCSS("background-color", "rgba(255, 255, 255, 0.08)");
   await expect(shortcut.locator(".shortcut-hint")).toHaveCSS("opacity", "0");
 });
+
+test("browses suggestions on the home screen before opening a conversation", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reject optional" }).click();
+  const projects = page.getByRole("button", { name: "Projects", exact: true });
+  await projects.click();
+  await expect(projects).toHaveAttribute("aria-pressed", "true");
+  const suggestions = page.getByRole("region", { name: "Projects" });
+  await expect(suggestions.getByRole("button", { name: /Explore shipped work/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chat with LevelUp User" })).toHaveCount(0);
+
+  const skills = page.getByRole("button", { name: "Skills", exact: true });
+  await skills.click();
+  await expect(projects).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("region", { name: "Skills" })).toBeVisible();
+  await skills.click();
+  await expect(page.getByRole("region", { name: "Skills" })).toHaveCount(0);
+
+  await projects.click();
+  await suggestions.getByRole("button", { name: /Explore shipped work/ }).click();
+  await expect(page.getByRole("heading", { name: "Chat with LevelUp User" })).toBeVisible();
+  await expect(page.locator(".question")).toHaveText("Which projects have already shipped?");
+});
+
+test("opens and closes a resource without losing the list or query", async ({ page }) => {
+  await page.goto("/explore");
+  await page.getByRole("button", { name: "Reject optional" }).click();
+  await page.getByRole("button", { name: "Resources", exact: true }).click();
+  const search = page.getByRole("searchbox", { name: "Search prompts" });
+  await search.fill("projects");
+  const project = page.getByRole("button", { name: /Projects What projects/ });
+  await project.click();
+  const reader = page.getByRole("region", { name: "Projects" });
+  await expect(reader).toBeVisible();
+  await expect(reader.getByRole("heading")).toBeFocused();
+  await reader.getByRole("button", { name: "Close resource" }).click();
+  await expect(reader).toHaveCount(0);
+  await expect(project).toBeFocused();
+  await expect(search).toHaveValue("projects");
+  await project.click();
+  await reader.getByRole("button", { name: "Open in chat" }).click();
+  await expect(page.getByRole("heading", { name: "Chat with LevelUp User" })).toBeVisible();
+});
