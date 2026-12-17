@@ -94,7 +94,6 @@ function Login({ onAuthorized }: { onAuthorized: () => void }) {
   return (
     <section className="login-panel" aria-labelledby="login-title">
       <header className="login-heading">
-        <p className="section-label">Serviços</p>
         <h1 id="login-title">Painel de páginas de links</h1>
       </header>
       <form className="panel" onSubmit={submit} aria-busy={pending}>
@@ -167,9 +166,6 @@ function PageList({
     <>
       <div className="workspace-title">
         <h1>Minhas páginas</h1>
-        <a className="button" href="/admin/portfolio">
-          Editar portfólio
-        </a>
       </div>
       <div className="workspace-grid">
         <section className="panel" aria-labelledby="create-title">
@@ -359,7 +355,7 @@ export function AdminApp() {
     return !editing.busy && (!editing.dirty || window.confirm("Sair sem salvar as alterações?"));
   }
 
-  function guardPortfolioNavigation(event: MouseEvent<HTMLAnchorElement>) {
+  function guardNavigation(event: MouseEvent<HTMLAnchorElement>) {
     if (editing.busy) event.preventDefault();
   }
 
@@ -370,11 +366,11 @@ export function AdminApp() {
   );
 
   return (
-    <div className="admin-shell">
+    <div className="admin-shell owner-admin" data-session={session}>
       <header className="admin-header">
         <div className="admin-inner masthead">
           {portfolioOrigin ? (
-            <a className="brand" href={portfolioOrigin} onClick={guardPortfolioNavigation}>
+            <a className="brand" href={portfolioOrigin} onClick={guardNavigation}>
               {wordmark}
             </a>
           ) : (
@@ -397,14 +393,10 @@ export function AdminApp() {
               <nav className="admin-nav" aria-label="Navegação do LevelUp User">
                 {portfolioNavigation.map(({ label, path }) => (
                   <a
-                    className={
-                      path === "/services"
-                        ? "admin-nav-link admin-nav-link--current"
-                        : "admin-nav-link"
-                    }
+                    className="admin-nav-link"
                     href={`${portfolioOrigin}${path}`}
                     key={path}
-                    onClick={guardPortfolioNavigation}
+                    onClick={guardNavigation}
                   >
                     {label}
                   </a>
@@ -415,6 +407,26 @@ export function AdminApp() {
         </div>
       </header>
       <main className="admin-inner admin-main">
+        {session === "active" && (
+          <nav className="admin-nav owner-sections" aria-label="Áreas do painel">
+            <a
+              aria-current={isPortfolio ? undefined : "page"}
+              className="admin-nav-link"
+              href="/admin"
+              onClick={guardNavigation}
+            >
+              Páginas de links
+            </a>
+            <a
+              aria-current={isPortfolio ? "page" : undefined}
+              className="admin-nav-link"
+              href="/admin/portfolio"
+              onClick={guardNavigation}
+            >
+              Editar portfólio
+            </a>
+          </nav>
+        )}
         {problem && (
           <div className="panel">
             <p className="notice notice--error" role="alert">

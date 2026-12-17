@@ -98,7 +98,10 @@ export function App() {
     return (
       <Suspense
         fallback={
-          <main className="admin-shell startup" role="status">
+          <main
+            className={clientId ? "admin-shell startup" : "admin-shell owner-admin startup"}
+            role="status"
+          >
             Carregando editor…
           </main>
         }
