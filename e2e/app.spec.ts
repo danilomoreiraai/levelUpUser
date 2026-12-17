@@ -90,9 +90,11 @@ test("completes a brief and exposes LinkedIn after an explicit selection", async
     await field.fill(text);
     await field.press("Enter");
   }
-  await expect(page.getByRole("textbox", { name: "Briefing" })).toHaveValue(
-    /A gallery and a contact page/,
-  );
+  const brief = page.getByRole("textbox", { name: "Briefing" });
+  await expect(brief).toHaveValue(/A gallery and a contact page/);
+  await brief.focus();
+  await expect(brief).toHaveCSS("outline-style", "none");
+  await expect(page.locator(".brief")).toHaveCSS("border-top-color", "rgba(182, 172, 202, 0.6)");
   await expect(page.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute(
     "href",
     /^https:\/\/www\.linkedin\.com/,

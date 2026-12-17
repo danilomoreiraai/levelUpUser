@@ -31,10 +31,20 @@
   touch-action: manipulation;
 }
 .workspace button:focus-visible,
-.workspace a:focus-visible,
-.workspace :is(input, textarea, select):focus-visible {
+.workspace a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+  box-shadow: none;
+}
+.workspace :is(input[type="search"], textarea, select):focus {
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  caret-color: var(--text);
+}
+.workspace input[type="checkbox"]:focus-visible {
+  outline: 1px solid #d5ccdf;
+  outline-offset: 2px;
   box-shadow: none;
 }
 .workspace :is(input, textarea, select) {
@@ -223,9 +233,9 @@
   opacity: 0;
   width: 100%;
 }
-:is(.thread-filters label, .context-select, .detail-select):focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+:is(.thread-filters label, .context-select, .detail-select):has(select:focus-visible) {
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px #b6acca99;
 }
 .threads summary {
   display: flex;
@@ -543,11 +553,11 @@
   padding: 3px 4px;
   display: block;
 }
-.workspace .composer textarea:focus {
-  outline: none;
-  box-shadow: none;
-  background: transparent;
-  caret-color: var(--text);
+:is(.top-search, .side-search, .guide-search label, .brief):has(
+  :is(input[type="search"], textarea):focus-visible
+) {
+  border-color: #b6acca99;
+  box-shadow: 0 0 0 1px #e2dafe25;
 }
 .composer:has(textarea:focus-visible) {
   border-color: #b6acca99;
@@ -556,7 +566,10 @@
     0 10px 35px #12111880;
 }
 @media (forced-colors: active) {
-  .composer:has(textarea:focus-visible) {
+  :is(.composer, .top-search, .side-search, .guide-search label, .brief):has(
+    :is(input[type="search"], textarea):focus-visible
+  ),
+  :is(.thread-filters label, .context-select, .detail-select):has(select:focus-visible) {
     outline: 2px solid Highlight;
     outline-offset: 3px;
   }

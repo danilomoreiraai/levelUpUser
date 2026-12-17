@@ -11,6 +11,10 @@ test("keeps the workspace navigable and the composer in view", async ({ page }) 
   await field.press("Enter");
   await expect(page.getByRole("main").getByText("/skills", { exact: true })).toBeVisible();
   await expect(field).toBeInViewport();
+  const details = page.getByRole("combobox", { name: "Response length" });
+  await details.focus();
+  await expect(details).toHaveCSS("outline-style", "none");
+  await expect(page.locator(".detail-select")).toHaveCSS("box-shadow", /inset/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     await page.evaluate(() => innerWidth),
   );
@@ -56,4 +60,39 @@ test("shows the local night sky and removes the square text focus ring", async (
   await page.clock.setFixedTime(localNight);
   await page.reload();
   await expect(page.locator("[data-astro=sun]")).toBeVisible();
+});
+
+test("uses a rounded outer focus indicator on every workspace search field", async ({ page }) => {
+  await page.goto("/services");
+  await page.getByRole("button", { name: "Reject optional" }).click();
+  const search = page.getByRole("searchbox", { name: "Search", exact: true });
+  await search.focus();
+  await expect(search).toHaveCSS("outline-style", "none");
+  await expect(search).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.locator(".top-search")).toHaveCSS(
+    "border-top-color",
+    "rgba(182, 172, 202, 0.6)",
+  );
+  await search.fill("QR Code");
+  await expect(page.getByRole("link", { name: "QR Code Generator" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "URL Shortener" })).toHaveCount(0);
+
+  const sidebar = page.getByRole("button", { name: "Open sidebar" });
+  if (await sidebar.isVisible()) await sidebar.click();
+  const conversations = page.getByRole("searchbox", { name: "Search conversations" });
+  await conversations.focus();
+  await expect(conversations).toHaveCSS("outline-style", "none");
+  await expect(page.locator(".side-search")).toHaveCSS(
+    "border-top-color",
+    "rgba(182, 172, 202, 0.6)",
+  );
+
+  await page.getByRole("link", { name: "Explore & Learn" }).click();
+  const guides = page.getByRole("searchbox", { name: "Search prompts" });
+  await guides.focus();
+  await expect(guides).toHaveCSS("outline-style", "none");
+  await expect(page.locator(".guide-search label")).toHaveCSS(
+    "border-top-color",
+    "rgba(182, 172, 202, 0.6)",
+  );
 });
