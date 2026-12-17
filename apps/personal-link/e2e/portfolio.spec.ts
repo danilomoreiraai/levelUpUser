@@ -23,6 +23,8 @@ test("edits bilingual content and privately previews, publishes and restores the
   await expect(page.getByRole("link", { name: "Editar portfólio" })).toHaveCount(0);
   await page.getByLabel("Senha do painel").fill(password);
   await button("Entrar").click();
+  await expect(page.getByRole("heading", { name: "Minhas páginas" })).toBeVisible();
+  if (await button("Abrir menu").isVisible()) await button("Abrir menu").click();
   await page.getByRole("link", { name: "Editar portfólio" }).click();
   await expect(page).toHaveURL(/\/admin\/portfolio$/u);
   await expect(page.getByRole("heading", { name: "Portfólio" })).toBeVisible();

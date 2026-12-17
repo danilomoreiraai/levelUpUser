@@ -1,4 +1,17 @@
 import {
+  AppWindow,
+  ArrowUpRight,
+  Compass,
+  HomeSimple,
+  LayoutLeft,
+  Link,
+  LogOut,
+  NavArrowRight,
+  Plus,
+  Puzzle,
+  Search,
+} from "iconoir-react";
+import {
   type FormEvent,
   lazy,
   type MouseEvent,
@@ -34,9 +47,9 @@ const PortfolioWorkspace = lazy(() =>
 );
 
 const portfolioNavigation = [
-  { label: "Home", path: "/" },
-  { label: "Projects", path: "/projects" },
-  { label: "Services", path: "/services" },
+  { label: "Home", path: "/", Icon: HomeSimple },
+  { label: "Projects", path: "/projects", Icon: AppWindow },
+  { label: "Services", path: "/services", Icon: Puzzle },
 ];
 
 function getPortfolioOrigin(): string | null {
@@ -61,6 +74,17 @@ function getPortfolioOrigin(): string | null {
 
 const portfolioOrigin = getPortfolioOrigin();
 const isPortfolio = /^\/admin\/portfolio\/?$/u.test(window.location.pathname);
+const sidebarPreference = "levelup-admin-sidebar";
+const desktopSidebar = window.matchMedia("(min-width: 62rem)");
+
+function initialSidebar() {
+  if (!desktopSidebar.matches) return false;
+  try {
+    return window.sessionStorage.getItem(sidebarPreference) !== "closed";
+  } catch {
+    return true;
+  }
+}
 
 function AdminLoading({ label }: { label: string }) {
   return (
@@ -124,15 +148,24 @@ function Login({ onAuthorized }: { onAuthorized: () => void }) {
 function PageList({
   onOpen,
   onAdminError,
+  query,
+  onQueryChange,
 }: {
   onOpen: (page: AdminPage) => void;
+  query: string;
+  onQueryChange: (value: string) => void;
   onAdminError: AdminErrorHandler;
 }) {
   const [pages, setPages] = useState<AdminPage[] | null>(null);
   const [loadProblem, setLoadProblem] = useState("");
   const [createProblem, setCreateProblem] = useState("");
   const [slug, setSlug] = useState("");
+  const [creating, setCreating] = useState(false);
   const [pending, setPending] = useState(false);
+  const search = query.trim().replace(/^@/u, "").toLocaleLowerCase();
+  const matches = pages?.filter(({ slug, draft }) =>
+    [slug, draft.handle].some((value) => value.toLocaleLowerCase().includes(search)),
+  );
 
   useEffect(() => {
     if (pages || loadProblem) return;
@@ -164,12 +197,22 @@ function PageList({
 
   return (
     <>
-      <div className="workspace-title">
+      <div className="workspace-title owner-catalog-title">
         <h1>Minhas páginas</h1>
+        <button
+          aria-controls={creating ? "owner-page-create" : undefined}
+          aria-expanded={creating}
+          className="button button--primary"
+          disabled={pending}
+          onClick={() => setCreating(!creating)}
+          type="button"
+        >
+          <Plus aria-hidden="true" width={16} height={16} />
+          Nova página
+        </button>
       </div>
-      <div className="workspace-grid">
-        <section className="panel" aria-labelledby="create-title">
-          <h2 id="create-title">Nova página</h2>
+      {creating && (
+        <section className="panel owner-create" id="owner-page-create" aria-label="Nova página">
           <form className="create-form" onSubmit={submit} aria-busy={pending}>
             <SlugField disabled={pending} onChange={setSlug} value={slug} />
             {createProblem && (
@@ -182,49 +225,71 @@ function PageList({
             </button>
           </form>
         </section>
-
-        <section className="panel" aria-labelledby="list-title">
-          <h2 id="list-title">Páginas salvas</h2>
-          {loadProblem ? (
-            <>
-              <p className="notice notice--error" role="alert">
-                {loadProblem}
-              </p>
-              <button className="button" type="button" onClick={() => setLoadProblem("")}>
-                Tentar novamente
-              </button>
-            </>
-          ) : !pages ? (
-            <AdminLoading label="Carregando suas páginas…" />
-          ) : pages.length === 0 ? (
-            <p className="field-hint">Sua primeira página aparecerá aqui quando for criada.</p>
-          ) : (
-            <ul className="page-list">
-              {pages.map((page) => (
-                <li key={page.id}>
-                  <button
-                    className="page-list-item"
-                    disabled={pending}
-                    onClick={() => onOpen(page)}
-                    type="button"
-                  >
-                    <span className="page-list-details">
-                      <strong>
-                        {page.draft.handle ? formatHandle(page.draft.handle) : page.slug}
-                      </strong>
-                      <small>/{page.slug}</small>
-                    </span>
-                    <span className={`status-pill${page.published ? " status-pill--public" : ""}`}>
-                      {page.published ? "Publicada" : "Privada"}
-                    </span>
-                    <span aria-hidden="true">→</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+      )}
+      <section className="owner-catalog" aria-label="Páginas salvas">
+        <div className="owner-catalog-toolbar">
+          <label className="owner-search">
+            <Search aria-hidden="true" width={16} height={16} />
+            <input
+              aria-label="Buscar páginas"
+              onChange={(event) => onQueryChange(event.currentTarget.value)}
+              placeholder="Buscar páginas"
+              type="search"
+              value={query}
+            />
+          </label>
+          {matches && (
+            <small className="field-hint" role="status">
+              {matches.length} {matches.length === 1 ? "página" : "páginas"}
+            </small>
           )}
-        </section>
-      </div>
+        </div>
+        {loadProblem ? (
+          <div className="panel">
+            <p className="notice notice--error" role="alert">
+              {loadProblem}
+            </p>
+            <button className="button" type="button" onClick={() => setLoadProblem("")}>
+              Tentar novamente
+            </button>
+          </div>
+        ) : !matches ? (
+          <AdminLoading label="Carregando suas páginas…" />
+        ) : matches.length === 0 ? (
+          <p className="field-hint panel">
+            {search
+              ? "Nenhuma página corresponde à busca."
+              : "Suas páginas aparecem aqui depois que você cria a primeira."}
+          </p>
+        ) : (
+          <ul className="page-list owner-page-cards">
+            {matches.map((page) => (
+              <li key={page.id}>
+                <button
+                  className="page-list-item"
+                  disabled={pending}
+                  onClick={() => onOpen(page)}
+                  type="button"
+                >
+                  <span className="owner-card-icon">
+                    <Link aria-hidden="true" width={18} height={18} />
+                  </span>
+                  <span className="page-list-details">
+                    <strong>
+                      {page.draft.handle ? formatHandle(page.draft.handle) : page.slug}
+                    </strong>
+                    <small>/{page.slug}</small>
+                  </span>
+                  <span className={`status-pill${page.published ? " status-pill--public" : ""}`}>
+                    {page.published ? "Publicada" : "Privada"}
+                  </span>
+                  <NavArrowRight aria-hidden="true" width={16} height={16} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </>
   );
 }
@@ -239,6 +304,7 @@ function PageWorkspace({
   const [selection, setSelection] = useState<AdminPage | null>(null);
   const [current, setCurrent] = useState<AdminPage | null>(null);
   const [problem, setProblem] = useState("");
+  const [query, setQuery] = useState("");
   const selectedId = selection?.id;
 
   useEffect(() => {
@@ -262,7 +328,16 @@ function PageWorkspace({
     setCurrent(null);
   }
 
-  if (!selection) return <PageList onOpen={setSelection} onAdminError={onAdminError} />;
+  if (!selection) {
+    return (
+      <PageList
+        onOpen={setSelection}
+        onAdminError={onAdminError}
+        query={query}
+        onQueryChange={setQuery}
+      />
+    );
+  }
 
   function showList() {
     resetEditor();
@@ -308,6 +383,18 @@ export function AdminApp() {
   const [problem, setProblem] = useState("");
   const [pending, setPending] = useState(false);
   const [editing, setEditing] = useState<EditingState>({ busy: false, dirty: false });
+  const [sidebarOpen, setSidebarOpen] = useState(initialSidebar);
+
+  function toggleSidebar() {
+    const next = !sidebarOpen;
+    setSidebarOpen(next);
+    if (!desktopSidebar.matches) return;
+    try {
+      window.sessionStorage.setItem(sidebarPreference, next ? "open" : "closed");
+    } catch {
+      // The toggle still works when browser storage is unavailable.
+    }
+  }
 
   const onAdminError = useCallback((error: unknown) => {
     if (error instanceof ApiError && error.status === 401) {
@@ -359,74 +446,85 @@ export function AdminApp() {
     if (editing.busy) event.preventDefault();
   }
 
-  const wordmark = (
-    <>
-      LevelUp <span>User</span>
-    </>
-  );
+  const area = isPortfolio ? "Portfólio" : "Páginas de links";
 
   return (
-    <div className="admin-shell owner-admin" data-session={session}>
-      <header className="admin-header">
-        <div className="admin-inner masthead">
-          {portfolioOrigin ? (
-            <a className="brand" href={portfolioOrigin} onClick={guardNavigation}>
-              {wordmark}
-            </a>
-          ) : (
-            <strong className="brand">{wordmark}</strong>
-          )}
-          <div className="masthead-actions">
-            {session === "active" && (
-              <button
-                className="button button--quiet"
-                disabled={pending || editing.busy}
-                onClick={() => {
-                  if (canLeaveEditor()) void exit();
-                }}
-                type="button"
-              >
-                {pending ? "Saindo…" : "Sair"}
-              </button>
-            )}
-            {portfolioOrigin && (
-              <nav className="admin-nav" aria-label="Navegação do LevelUp User">
-                {portfolioNavigation.map(({ label, path }) => (
-                  <a
-                    className="admin-nav-link"
-                    href={`${portfolioOrigin}${path}`}
-                    key={path}
-                    onClick={guardNavigation}
-                  >
-                    {label}
-                  </a>
-                ))}
-              </nav>
-            )}
-          </div>
-        </div>
-      </header>
-      <main className="admin-inner admin-main">
+    <div className="admin-shell owner-admin" data-session={session} data-sidebar={sidebarOpen}>
+      <header className="owner-bar">
+        <button
+          aria-controls="owner-sidebar"
+          aria-expanded={sidebarOpen}
+          aria-label={sidebarOpen ? "Recolher menu" : "Abrir menu"}
+          className="button owner-bar-toggle"
+          onClick={toggleSidebar}
+          type="button"
+        >
+          <LayoutLeft aria-hidden="true" width={19} height={19} />
+        </button>
+        <span className="owner-bar-location">
+          Painel <NavArrowRight aria-hidden="true" width={14} height={14} /> {area}
+        </span>
         {session === "active" && (
-          <nav className="admin-nav owner-sections" aria-label="Áreas do painel">
+          <button
+            className="button owner-sign-out"
+            disabled={pending || editing.busy}
+            onClick={() => {
+              if (canLeaveEditor()) void exit();
+            }}
+            type="button"
+          >
+            <LogOut aria-hidden="true" width={16} height={16} />
+            {pending ? "Saindo…" : "Sair"}
+          </button>
+        )}
+      </header>
+      <aside className="owner-sidebar" hidden={!sidebarOpen} id="owner-sidebar">
+        <div className="owner-brand">
+          <Compass aria-hidden="true" width={23} height={23} />
+          <span>
+            LevelUp <strong>User</strong>
+            <small>Painel</small>
+          </span>
+        </div>
+        {session === "active" && (
+          <nav className="owner-rail-nav" aria-label="Áreas do painel">
             <a
               aria-current={isPortfolio ? undefined : "page"}
-              className="admin-nav-link"
               href="/admin"
               onClick={guardNavigation}
             >
+              <Link aria-hidden="true" width={19} height={19} />
               Páginas de links
             </a>
             <a
               aria-current={isPortfolio ? "page" : undefined}
-              className="admin-nav-link"
               href="/admin/portfolio"
               onClick={guardNavigation}
             >
+              <AppWindow aria-hidden="true" width={19} height={19} />
               Editar portfólio
             </a>
           </nav>
         )}
+        {portfolioOrigin && (
+          <nav className="owner-rail-nav owner-public-nav" aria-label="Navegação do LevelUp User">
+            <p>Site público</p>
+            {portfolioNavigation.map(({ label, path, Icon }) => (
+              <a href={`${portfolioOrigin}${path}`} key={path} onClick={guardNavigation}>
+                <Icon aria-hidden="true" width={18} height={18} />
+                {label}
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="owner-external-mark"
+                  width={14}
+                  height={14}
+                />
+              </a>
+            ))}
+          </nav>
+        )}
+      </aside>
+      <main className="owner-content admin-main">
         {problem && (
           <div className="panel">
             <p className="notice notice--error" role="alert">

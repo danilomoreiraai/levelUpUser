@@ -22,44 +22,221 @@
   background: var(--admin-canvas);
 }
 
-.owner-admin .admin-header {
-  padding: 0.75rem 0;
+.owner-admin:not(.startup) {
+  display: grid;
+  grid-template: "sidebar bar" 3.875rem "sidebar content" 1fr / 16.25rem minmax(0, 1fr);
+}
+
+.owner-admin[data-sidebar="false"] {
+  grid-template: "bar" 3.875rem "content" 1fr / minmax(0, 1fr);
+}
+
+.owner-bar {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  grid-area: bar;
+  min-width: 0;
+  align-items: center;
+  gap: 0.875rem;
+  padding-inline: clamp(0.75rem, 2.4vw, 1.5rem);
   border-block-end: 1px solid var(--edge);
   background: var(--admin-rail);
 }
 
-.owner-admin .admin-main {
+.owner-bar .owner-bar-toggle {
+  flex: none;
+  min-width: 2.625rem;
+  padding: 0;
+  border-color: #505053;
+  background: linear-gradient(155deg, #3f3f42, #303032);
+}
+
+.owner-bar-location {
+  display: flex;
   min-width: 0;
-  align-content: start;
-  gap: clamp(1.25rem, 3vw, 2rem);
-  padding-block-start: clamp(1.5rem, 4vw, 3.25rem);
-}
-
-.owner-admin .admin-nav {
-  width: fit-content;
-  max-width: 100%;
-  padding: 0.25rem;
-  border-color: var(--edge);
-  background: var(--surface);
-}
-
-.owner-admin .admin-nav-link {
-  min-height: 2.5rem;
+  flex: 1;
+  align-items: center;
+  gap: 0.35rem;
   color: var(--muted);
+  font-size: 0.875rem;
 }
 
-.owner-admin .admin-nav-link:hover {
-  background: var(--admin-control);
+.owner-bar-location svg {
+  flex: none;
+}
+
+.owner-bar .owner-sign-out {
+  flex: none;
+}
+
+.owner-sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  grid-area: sidebar;
+  height: 100dvh;
+  overflow: auto;
+  padding: 0.625rem 0.75rem 1rem;
+  border-inline-end: 1px solid var(--edge);
+  background: var(--admin-rail);
+}
+
+.owner-brand {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding-inline: 0.625rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.owner-brand svg,
+.owner-brand strong {
+  color: var(--brand);
+}
+
+.owner-brand small {
+  display: block;
+  margin-top: 0.175rem;
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
+.owner-rail-nav {
+  display: grid;
+  gap: 0.25rem;
+  margin-block-start: 0.875rem;
+}
+
+.owner-rail-nav p {
+  margin: 0.5rem 0.625rem 0.25rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.owner-rail-nav a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.55rem;
   color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 550;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
-.owner-admin .admin-nav-link[aria-current="page"] {
-  background: var(--admin-selection);
+.owner-rail-nav a:hover {
+  background: var(--admin-control);
+}
+
+.owner-rail-nav a[aria-current="page"] {
+  background: var(--admin-control);
   color: var(--brand-active);
 }
 
-.owner-admin .owner-sections + .workspace-title {
-  padding-block: 0;
+.owner-rail-nav .owner-external-mark {
+  margin-inline-start: auto;
+  color: var(--muted);
+}
+
+.owner-public-nav {
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--edge);
+}
+
+.owner-admin .owner-content {
+  grid-area: content;
+  width: min(100%, 80rem);
+  min-width: 0;
+  align-content: start;
+  justify-self: center;
+  gap: clamp(1.1rem, 2.5vw, 1.65rem);
+  padding: clamp(1.5rem, 3.5vw, 2.75rem) clamp(1rem, 3vw, 2.5rem) 4rem;
+  container-type: inline-size;
+}
+
+.owner-catalog-title,
+.owner-catalog-toolbar {
+  justify-content: space-between;
+}
+
+.owner-catalog,
+.owner-catalog-toolbar {
+  display: grid;
+  min-width: 0;
+  gap: 0.875rem;
+}
+
+.owner-catalog-toolbar {
+  grid-template-columns: minmax(0, 25rem) auto;
+  align-items: center;
+}
+
+.owner-create {
+  width: min(100%, 32rem);
+}
+
+.owner-search {
+  display: flex;
+  min-width: 0;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--field-edge);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.owner-search:focus-within {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 2px rgb(233 194 208 / 22%);
+}
+
+.owner-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.4rem 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+}
+
+.owner-search svg {
+  flex: none;
+}
+
+.owner-page-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+}
+
+.owner-page-cards .page-list-item {
+  min-height: 4.5rem;
+  padding: 0.75rem;
+}
+
+.owner-card-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  place-items: center;
+  border-radius: 0.55rem;
+  background: var(--admin-selection);
+  color: var(--brand-active);
 }
 
 .owner-admin .workspace-title h1,
@@ -68,7 +245,7 @@
   text-wrap: balance;
 }
 
-.owner-admin[data-session="denied"] {
+.owner-admin[data-session="denied"] .owner-content {
   background:
     radial-gradient(ellipse 32rem 22rem at 50% 12rem, rgb(113 91 171 / 15%), transparent),
     var(--admin-canvas);
@@ -167,18 +344,52 @@
   gap: 1rem;
 }
 
-@media (max-width: 39.99rem) {
-  .owner-admin .masthead,
-  .owner-admin .masthead-actions {
-    gap: 0.5rem;
+@media (max-width: 61.99rem) {
+  .owner-admin:not(.startup) {
+    grid-template: "bar" 3.875rem "sidebar" auto "content" 1fr / minmax(0, 1fr);
   }
 
-  .owner-admin .masthead-actions {
-    justify-content: flex-start;
+  .owner-sidebar {
+    position: static;
+    height: auto;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--edge);
+  }
+}
+
+@container (max-width: 44rem) {
+  .owner-admin .editor-grid,
+  .owner-admin .portfolio-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .owner-admin .preview-column,
+  .owner-admin .portfolio-menu {
+    position: static;
+    max-height: none;
+  }
+
+  .owner-admin .portfolio-menu {
+    grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  }
+}
+
+@media (min-width: 40rem) and (min-height: 32rem) {
+  .owner-admin .portfolio-controls,
+  .owner-admin .preview-column {
+    top: 4.375rem;
+  }
+
+  .owner-admin .portfolio-menu {
+    top: 11rem;
   }
 }
 
 @media (forced-colors: active) {
+  .owner-search:focus-within {
+    outline: 2px solid Highlight;
+  }
+
   .owner-admin
     :is(.field > :is(input, select), .portfolio-editor :is(input[type="search"], textarea)):focus {
     outline: 2px solid Highlight;
