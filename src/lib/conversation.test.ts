@@ -194,6 +194,16 @@ describe("Danilo's public profile", () => {
     ],
     ["Quais idiomas ele fala?", "pt", "languages", "português brasileiro"],
     ["What does he do outside work?", "en", "personal", "Denmark"],
+    ["Me conta uma curiosidade sobre o Danilo", "pt", "curiosity", "Educação Física pela FMU"],
+    ["Qual é a formação fora da tecnologia?", "pt", "curiosity", "concluída em 2023"],
+    ["Qual é a pós-graduação do Danilo?", "pt", "curiosity", "MBA em Fisiologia do Exercício"],
+    ["Did Danilo study physical education?", "en", "curiosity", "Physical Education from FMU"],
+    [
+      "What postgraduate qualification does he have?",
+      "en",
+      "curiosity",
+      "360-hour postgraduate MBA",
+    ],
   ] as const)("answers %s with public facts about %s", (prompt, locale, intent, fact) => {
     const reply = ask(prompt, {}, locale === "pt" ? "en" : "pt");
     expect(reply.locale).toBe(locale);
@@ -207,6 +217,7 @@ describe("Danilo's public profile", () => {
       "apple",
       "career",
       "credentials",
+      "curiosity",
       "personal",
     ]);
   });

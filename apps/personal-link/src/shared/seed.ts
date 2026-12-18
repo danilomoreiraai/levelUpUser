@@ -381,8 +381,8 @@ export const initialPortfolio: Portfolio = {
         "His work brings together AI data quality, software testing and web development.",
       ],
       [
-        "O que ele faz na Apple?|Carreira do Danilo|Quais são as certificações dele?|Fora do trabalho",
-        "What does he do at Apple?|Danilo's career|What certifications does he have?|Outside work",
+        "O que ele faz na Apple?|Carreira do Danilo|Quais são as certificações dele?|Curiosidade sobre o Danilo|Fora do trabalho",
+        "What does he do at Apple?|Danilo's career|What certifications does he have?|A fun fact about Danilo|Outside work",
       ],
     ),
     rule(
@@ -468,9 +468,21 @@ export const initialPortfolio: Portfolio = {
         "On social media, Danilo shares photos from trips and days out, from castles in Cork to streets and landscapes in Denmark. He also posts about AI tools in Portuguese. In one video about Ontology Anything, he explains how it connects information across PDFs, images, audio and video.",
       ],
       [
-        "Tem Instagram?|O que ele faz na Apple?",
-        "What's your Instagram?|What does he do at Apple?",
+        "Curiosidade sobre o Danilo|Tem Instagram?|O que ele faz na Apple?",
+        "A fun fact about Danilo|What's your Instagram?|What does he do at Apple?",
       ],
+    ),
+    rule(
+      "curiosity",
+      [
+        "curiosidade sobre o Danilo|curiosidade sobre Danilo|curiosidade sobre você|curiosidade|formação fora da tecnologia|qualificações fora de tecnologia|educação física|pós-graduação|MBA|fisiologia do exercício|prescrição do treinamento",
+        "a fun fact about Danilo|fun fact|something surprising about Danilo|education outside tech|qualifications outside tech|physical education|postgraduate qualification|postgraduate studies|MBA|exercise physiology|training prescription",
+      ],
+      [
+        "Além de Ciência da Computação, Danilo é bacharel em Educação Física pela FMU, com graduação concluída em 2023. Em 2025, concluiu o MBA em Fisiologia do Exercício e Prescrição do Treinamento pelo Centro Universitário de Tecnologia de Curitiba (UniFatec), uma pós-graduação lato sensu de 360 horas. O curso incluiu avaliação de força, fisiologia neuromuscular e prescrição de treino para corrida.",
+        "Danilo holds a bachelor’s degree in Physical Education from FMU, completed in 2023, alongside his Computer Science degree. In 2025, he completed a 360-hour postgraduate MBA in Exercise Physiology and Training Prescription at Centro Universitário de Tecnologia de Curitiba (UniFatec). The programme covered strength assessment, neuromuscular physiology and running training prescription.",
+      ],
+      ["Fora do trabalho|Carreira do Danilo", "Outside work|Danilo's career"],
     ),
     rule(
       "help",

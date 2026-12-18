@@ -84,6 +84,9 @@ test("explores Danilo's profile through bilingual questions and follow-ups", asy
   await field.fill("Quem é Danilo Moreira?");
   await field.press("Enter");
   await expect(page.getByText(/bacharel em Ciência da Computação/)).toBeVisible();
+  await page.getByRole("button", { name: "Curiosidade sobre o Danilo" }).click();
+  await expect(page.getByText(/Educação Física pela FMU/)).toBeVisible();
+  await expect(page.getByText(/MBA em Fisiologia do Exercício/)).toBeVisible();
   await page.getByRole("button", { name: "O que ele faz na Apple?" }).click();
   await expect(page.getByText(/Ele testa recursos de Siri e Apple Intelligence/)).toBeVisible();
   await page.getByRole("button", { name: "O que ele fazia antes da Apple?" }).click();
