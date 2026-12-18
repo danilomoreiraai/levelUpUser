@@ -45,7 +45,17 @@ export function Horizon({ isLight, x, y, pt, onToggle }: HorizonProps) {
   return (
     <div className="horizon">
       <div className="horizon-line" aria-hidden="true" />
-      <div className="horizon-arc" aria-hidden="true" />
+      <svg
+        className="horizon-arc"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M 6 80 L 14 52 C 20 31 32 18 50 18 C 68 18 80 31 86 52 L 94 80"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
       <button
         type="button"
         className="horizon-astro"
