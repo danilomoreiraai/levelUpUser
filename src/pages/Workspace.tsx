@@ -1,9 +1,11 @@
 import "@fontsource-variable/inter";
 import { Globe, InfoCircle, LayoutLeft, NavArrowLeft, NavArrowRight, Refresh } from "iconoir-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Route, Routes, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { RouteLoadingState } from "@/components/feedback/RouteLoadingState";
 import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
+import { useHorizon } from "@/components/workspace/Horizon";
 import { Sidebar } from "@/components/workspace/Sidebar";
 import type { Locale, Portfolio } from "@/data/portfolio";
 import { answer } from "@/lib/conversation";
@@ -56,6 +58,50 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
     navigator.language.toLowerCase().startsWith("pt") ? "pt" : "en",
   );
   const pt = locale === "pt";
+  const horizon = useHorizon();
+  const [theme, setTheme] = useState<"light" | "dark" | null>(null);
+  const isLight = theme === null ? horizon.isDay : theme === "light";
+  const eclipse = useRef<ViewTransition | null>(null);
+
+  function toggleTheme(button: HTMLButtonElement) {
+    if (eclipse.current) return;
+    const next = isLight ? "dark" : "light";
+    if (
+      !document.startViewTransition ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setTheme(next);
+      return;
+    }
+
+    const bounds = button.getBoundingClientRect();
+    const x = bounds.left + bounds.width / 2;
+    const y = bounds.top + bounds.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+    const root = document.documentElement;
+    root.style.setProperty("--eclipse-origin", `${x}px ${y}px`);
+    root.style.setProperty("--eclipse-radius", `${radius}px`);
+    root.dataset.eclipse = next;
+
+    const transition = document.startViewTransition(() => {
+      flushSync(() => setTheme(next));
+    });
+    eclipse.current = transition;
+    // The theme update still runs when the browser skips capturing the transition.
+    const finish = () => {
+      eclipse.current = null;
+      delete root.dataset.eclipse;
+      root.style.removeProperty("--eclipse-origin");
+      root.style.removeProperty("--eclipse-radius");
+    };
+    void transition.ready.catch(() => {});
+    void transition.updateCallbackDone.catch(() => {});
+    void transition.finished.then(finish, finish);
+  }
+
   const [collapsed, setCollapsed] = useState(() => readSidebarPreference(preview));
   const [drawer, setDrawer] = useState(false);
   const [saved, setSaved] = useState(() => restoreThreads(preview));
@@ -247,7 +293,10 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
     </>
   );
   return (
-    <div className={"workspace" + (collapsed ? " collapsed" : "") + (drawer ? " drawer-open" : "")}>
+    <div
+      className={"workspace" + (collapsed ? " collapsed" : "") + (drawer ? " drawer-open" : "")}
+      data-theme={isLight ? "light" : "dark"}
+    >
       <Sidebar
         {...actions}
         current={current}
@@ -364,6 +413,9 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
                     project={project}
                     setProject={setProject}
                     latest={latest}
+                    horizon={horizon}
+                    isLight={isLight}
+                    onToggleTheme={toggleTheme}
                   />
                 }
               />

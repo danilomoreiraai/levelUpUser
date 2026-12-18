@@ -1,5 +1,5 @@
 import { HalfMoon, SparkSolid, SunLight } from "iconoir-react";
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, type MouseEvent, useEffect, useState } from "react";
 
 export function getHorizon(date: Date) {
   const hour = date.getHours();
@@ -31,21 +31,38 @@ export function useHorizon() {
   return horizon;
 }
 
-export function Horizon({ isDay, x, y }: ReturnType<typeof getHorizon>) {
+type HorizonProps = Pick<ReturnType<typeof getHorizon>, "x" | "y"> & {
+  isLight: boolean;
+  pt: boolean;
+  onToggle: (button: HTMLButtonElement) => void;
+};
+
+export function Horizon({ isLight, x, y, pt, onToggle }: HorizonProps) {
+  function toggle(event: MouseEvent<HTMLButtonElement>) {
+    onToggle(event.currentTarget);
+  }
   const position = { "--astro-x": `${x}%`, "--astro-y": `${y}%` } as CSSProperties;
   return (
-    <div className="horizon" aria-hidden="true">
-      <div className="horizon-line" />
-      <div className="horizon-arc" />
-      <div className="horizon-astro" data-astro={isDay ? "sun" : "moon"} style={position}>
-        {isDay ? <SunLight /> : <HalfMoon />}
-        {!isDay && (
-          <span className="horizon-stars">
+    <div className="horizon">
+      <div className="horizon-line" aria-hidden="true" />
+      <div className="horizon-arc" aria-hidden="true" />
+      <button
+        type="button"
+        className="horizon-astro"
+        aria-label={pt ? "Tema escuro" : "Dark theme"}
+        aria-pressed={!isLight}
+        data-astro={isLight ? "sun" : "moon"}
+        style={position}
+        onClick={toggle}
+      >
+        {isLight ? <SunLight aria-hidden="true" /> : <HalfMoon aria-hidden="true" />}
+        {!isLight && (
+          <span className="horizon-stars" aria-hidden="true">
             <SparkSolid />
             <SparkSolid />
           </span>
         )}
-      </div>
+      </button>
     </div>
   );
 }

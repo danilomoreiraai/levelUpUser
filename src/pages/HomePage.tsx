@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Composer, type Preferences } from "@/components/workspace/Composer";
-import { Horizon, useHorizon } from "@/components/workspace/Horizon";
+import { type getHorizon, Horizon } from "@/components/workspace/Horizon";
 import { Mark, Tile } from "@/components/workspace/Marks";
 import { isPortfolioUrl } from "@/data/portfolio";
 import { destination, servicePath } from "@/data/services";
@@ -196,11 +196,14 @@ type Props = Actions &
     recent?: Thread;
     onResume: (thread: Thread) => void;
     latest: string;
+    horizon: ReturnType<typeof getHorizon>;
+    isLight: boolean;
+    onToggleTheme: (button: HTMLButtonElement) => void;
   };
 export function HomePage(props: Props) {
   const { data, locale, thread, recent, onResume, send, latest } = props;
   const pt = locale === "pt";
-  const horizon = useHorizon();
+  const { horizon, isLight, onToggleTheme } = props;
   const [shortcutId, setShortcutId] = useState("");
   const shortcut = data.shortcuts.find((item) => item.id === shortcutId);
   const relatedGuides = shortcut
@@ -238,7 +241,7 @@ export function HomePage(props: Props) {
   return (
     <main className="welcome" data-exploring={!!shortcut}>
       <div className="welcome-center">
-        <Horizon {...horizon} />
+        <Horizon x={horizon.x} y={horizon.y} isLight={isLight} pt={pt} onToggle={onToggleTheme} />
         <h1>
           {data.greeting[locale].replace(/\{period\}/g, period)} <strong>{data.brand}.</strong>
         </h1>
