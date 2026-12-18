@@ -63,6 +63,9 @@ test("shows the local night sky and removes the square text focus ring", async (
 });
 
 test("uses a rounded outer focus indicator on every workspace search field", async ({ page }) => {
+  const localNight = new Date();
+  localNight.setHours(22, 30, 0, 0);
+  await page.clock.setFixedTime(localNight);
   await page.goto("/services");
   await page.getByRole("button", { name: "Reject optional" }).click();
   const search = page.getByRole("searchbox", { name: "Search", exact: true });
@@ -146,6 +149,9 @@ test("uses a restrained hover surface and a tinted halo for desktop shortcuts", 
 }) => {
   const hasHover = await page.evaluate(() => matchMedia("(hover: hover)").matches);
   test.skip(!hasHover, "Hover appearance is limited to devices with a pointer.");
+  const localNight = new Date();
+  localNight.setHours(22, 30, 0, 0);
+  await page.clock.setFixedTime(localNight);
   await page.goto("/");
   const shortcut = page.getByRole("button", { name: "Surprise me", exact: true });
   await expect(shortcut.locator(".shortcut-hint")).toHaveCSS("opacity", "0");
@@ -203,4 +209,121 @@ test("opens and closes a resource without losing the list or query", async ({ pa
   await project.click();
   await reader.getByRole("button", { name: "Open in chat" }).click();
   await expect(page.getByRole("heading", { name: "Chat with LevelUp User" })).toBeVisible();
+});
+
+test("uses the local clock for theme and keeps the astro in position through the eclipse", async ({
+  page,
+}) => {
+  const localNoon = new Date();
+  localNoon.setHours(12, 0, 0, 0);
+  await page.clock.setFixedTime(localNoon);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reject optional" }).click();
+  const theme = page.getByRole("button", { name: "Dark theme" });
+  const workspace = page.locator(".workspace");
+  const documentRoot = page.locator("html");
+  await expect(workspace).toHaveAttribute("data-theme", "light");
+  await expect(theme).toHaveAttribute("data-astro", "sun");
+  await expect(theme).toHaveText("");
+  await expect(theme).toHaveAttribute("style", /--astro-x: 50%; --astro-y: 18%/);
+  const position = await theme.boundingBox();
+
+  await theme.click();
+  await expect(documentRoot).toHaveAttribute("data-eclipse", "dark");
+  await expect(workspace).toHaveAttribute("data-theme", "dark");
+  await expect(theme).toHaveAttribute("data-astro", "moon");
+  await expect(theme).toHaveAttribute("aria-pressed", "true");
+  await expect(documentRoot).not.toHaveAttribute("data-eclipse");
+  expect(await theme.boundingBox()).toEqual(position);
+
+  await theme.press("Enter");
+  await expect(workspace).toHaveAttribute("data-theme", "light");
+  await expect(theme).toHaveAttribute("aria-pressed", "false");
+  await expect(documentRoot).not.toHaveAttribute("data-eclipse");
+
+  await theme.click();
+  await expect(documentRoot).not.toHaveAttribute("data-eclipse");
+  const menu = page.getByRole("button", { name: "Open sidebar" });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("link", { name: "Explore & Learn" }).click();
+  await expect(workspace).toHaveAttribute("data-theme", "dark");
+  await page.goBack();
+  await expect(theme).toHaveAttribute("data-astro", "moon");
+  await page.reload();
+  await expect(theme).toHaveAttribute("data-astro", "sun");
+  await expect(workspace).toHaveAttribute("data-theme", "light");
+});
+
+test("changes theme immediately when reduced motion is enabled", async ({ page }) => {
+  const localNight = new Date();
+  localNight.setHours(21, 0, 0, 0);
+  await page.clock.setFixedTime(localNight);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const theme = page.getByRole("button", { name: "Dark theme", pressed: true });
+  await expect(theme).toHaveAttribute("data-astro", "moon");
+  await theme.click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-eclipse");
+  await expect(page.getByRole("button", { name: "Dark theme", pressed: false })).toHaveAttribute(
+    "data-astro",
+    "sun",
+  );
+});
+
+test("holds the eclipse layers at the original bounds throughout the slower reveal", async ({
+  page,
+}) => {
+  const localMorning = new Date();
+  localMorning.setHours(8, 30, 0, 0);
+  await page.clock.setFixedTime(localMorning);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reject optional" }).click();
+  const theme = page.getByRole("button", { name: "Dark theme" });
+
+  for (const astro of ["moon", "sun"]) {
+    const bounds = await theme.boundingBox();
+    if (!bounds) throw new Error("The horizon control is missing.");
+
+    await theme.click();
+    await expect(theme).toHaveAttribute("data-astro", astro);
+    const frames = await page.evaluate(async () => {
+      const root = document.documentElement;
+      const samples = [];
+      while (root.hasAttribute("data-eclipse")) {
+        await new Promise(requestAnimationFrame);
+        const group = getComputedStyle(root, "::view-transition-group(horizon-astro)");
+        if (group.animationName !== "none" || !group.width.endsWith("px")) continue;
+        const old = getComputedStyle(root, "::view-transition-old(horizon-astro)");
+        const next = getComputedStyle(root, "::view-transition-new(horizon-astro)");
+        const reveal = getComputedStyle(root, "::view-transition-new(root)");
+        samples.push({
+          x: Number.parseFloat(group.left),
+          y: Number.parseFloat(group.top),
+          width: Number.parseFloat(group.width),
+          height: Number.parseFloat(group.height),
+          transform: group.transform,
+          oldScale: old.scale,
+          nextScale: next.scale,
+          duration: Number.parseFloat(reveal.animationDuration),
+          radius: Number.parseFloat(reveal.getPropertyValue("--eclipse-spread")),
+        });
+      }
+      return samples;
+    });
+
+    expect(frames.length).toBeGreaterThan(2);
+    expect(frames.at(-1)?.radius).toBeGreaterThan(frames[0].radius);
+    for (const frame of frames) {
+      expect(frame.x).toBeCloseTo(bounds.x, 1);
+      expect(frame.y).toBeCloseTo(bounds.y, 1);
+      expect(frame.width).toBeCloseTo(bounds.width, 1);
+      expect(frame.height).toBeCloseTo(bounds.height, 1);
+      expect(frame.transform).toBe("none");
+      expect(frame.oldScale).toBe("none");
+      expect(frame.nextScale).toBe("none");
+      expect(frame.duration).toBeGreaterThanOrEqual(1.2);
+    }
+    expect(await theme.boundingBox()).toEqual(bounds);
+  }
 });

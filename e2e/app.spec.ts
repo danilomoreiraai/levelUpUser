@@ -78,6 +78,9 @@ test("handles bilingual context locally and keeps history on demand", async ({ p
 });
 
 test("completes a brief and exposes LinkedIn after an explicit selection", async ({ page }) => {
+  const localNoon = new Date();
+  localNoon.setHours(12, 0, 0, 0);
+  await page.clock.setFixedTime(localNoon);
   await page.goto("/");
   await dismiss(page);
   const field = page.getByRole("textbox", { name: "Message" });
@@ -94,7 +97,7 @@ test("completes a brief and exposes LinkedIn after an explicit selection", async
   await expect(brief).toHaveValue(/A gallery and a contact page/);
   await brief.focus();
   await expect(brief).toHaveCSS("outline-style", "none");
-  await expect(page.locator(".brief")).toHaveCSS("border-top-color", "rgba(182, 172, 202, 0.6)");
+  await expect(page.locator(".brief")).toHaveCSS("border-top-color", "rgb(121, 101, 140)");
   await expect(page.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute(
     "href",
     /^https:\/\/www\.linkedin\.com/,
