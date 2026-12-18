@@ -1844,9 +1844,16 @@
   }
 }
 
+@property --eclipse-spread {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html[data-eclipse] {
-    --eclipse-duration: 560ms;
+    --eclipse-duration: 1250ms;
+    --eclipse-soft-edge: clamp(18px, 4vw, 48px);
     --eclipse-corona: #b7acff;
   }
   html[data-eclipse="light"] {
@@ -1861,15 +1868,28 @@
   html[data-eclipse]::view-transition {
     pointer-events: none;
   }
-  html[data-eclipse]::view-transition-group(*) {
-    animation-duration: var(--eclipse-duration);
+  html[data-eclipse]::view-transition-group(root) {
+    animation: none;
+  }
+  html[data-eclipse]::view-transition-group(horizon-astro) {
+    left: calc(var(--eclipse-x) - var(--eclipse-diameter) / 2);
+    top: calc(var(--eclipse-y) - var(--eclipse-diameter) / 2);
+    width: var(--eclipse-diameter);
+    height: var(--eclipse-diameter);
+    transform: none;
+    animation: none;
   }
   html[data-eclipse]::view-transition-old(root) {
     animation: none;
   }
   html[data-eclipse]::view-transition-new(root) {
     mix-blend-mode: normal;
-    animation: eclipse-reveal var(--eclipse-duration) cubic-bezier(0.42, 0, 0.24, 1) both;
+    mask-image: radial-gradient(
+      circle at var(--eclipse-x) var(--eclipse-y),
+      #000 max(0px, var(--eclipse-spread) - var(--eclipse-soft-edge)),
+      transparent var(--eclipse-spread)
+    );
+    animation: eclipse-reveal var(--eclipse-duration) both;
   }
   html[data-eclipse]::view-transition-image-pair(horizon-astro) {
     border-radius: 50%;
@@ -1891,44 +1911,42 @@
 
 @keyframes eclipse-reveal {
   0%,
-  15% {
-    clip-path: circle(0 at var(--eclipse-origin));
+  26% {
+    --eclipse-spread: 0px;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.2, 1);
   }
   100% {
-    clip-path: circle(var(--eclipse-radius) at var(--eclipse-origin));
+    --eclipse-spread: calc(var(--eclipse-radius) + var(--eclipse-soft-edge));
   }
 }
 
 @keyframes eclipse-setting {
   0% {
-    scale: 1;
     opacity: 1;
+    filter: brightness(1);
   }
-  22% {
-    scale: 0.88;
+  26% {
     opacity: 1;
-    filter: brightness(0.35);
+    filter: brightness(0.29);
   }
-  36%,
+  54%,
   100% {
-    scale: 0.78;
     opacity: 0;
+    filter: brightness(0.29);
   }
 }
 
 @keyframes eclipse-rising {
   0%,
-  15% {
-    scale: 0.66;
+  29% {
     opacity: 0;
+    filter: brightness(0.58);
   }
-  46% {
-    scale: 1.08;
+  62% {
     opacity: 1;
-    filter: drop-shadow(0 0 11px var(--eclipse-corona));
+    filter: brightness(1.11);
   }
   100% {
-    scale: 1;
     opacity: 1;
     filter: none;
   }
@@ -1939,9 +1957,13 @@
   100% {
     box-shadow: 0 0 0 transparent;
   }
-  30% {
+  34% {
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--eclipse-corona) 75%, transparent),
-      0 0 19px 2px var(--eclipse-corona);
+      0 0 0 1px color-mix(in srgb, var(--eclipse-corona) 74%, transparent),
+      0 0 15px 3px color-mix(in srgb, var(--eclipse-corona) 60%, transparent),
+      0 0 40px 8px color-mix(in srgb, var(--eclipse-corona) 28%, transparent);
+  }
+  68% {
+    box-shadow: 0 0 28px 4px color-mix(in srgb, var(--eclipse-corona) 32%, transparent);
   }
 }

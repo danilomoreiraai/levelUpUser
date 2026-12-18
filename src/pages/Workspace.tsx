@@ -82,8 +82,15 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
       Math.max(y, window.innerHeight - y),
     );
     const root = document.documentElement;
-    root.style.setProperty("--eclipse-origin", `${x}px ${y}px`);
-    root.style.setProperty("--eclipse-radius", `${radius}px`);
+    const geometry = {
+      "--eclipse-x": `${x}px`,
+      "--eclipse-y": `${y}px`,
+      "--eclipse-diameter": `${bounds.width}px`,
+      "--eclipse-radius": `${radius}px`,
+    };
+    for (const [property, value] of Object.entries(geometry)) {
+      root.style.setProperty(property, value);
+    }
     root.dataset.eclipse = next;
 
     const transition = document.startViewTransition(() => {
@@ -94,8 +101,7 @@ export function Workspace({ data, preview }: { data: Portfolio; preview: boolean
     const finish = () => {
       eclipse.current = null;
       delete root.dataset.eclipse;
-      root.style.removeProperty("--eclipse-origin");
-      root.style.removeProperty("--eclipse-radius");
+      for (const property of Object.keys(geometry)) root.style.removeProperty(property);
     };
     void transition.ready.catch(() => {});
     void transition.updateCallbackDone.catch(() => {});

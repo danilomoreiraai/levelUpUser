@@ -269,3 +269,61 @@ test("changes theme immediately when reduced motion is enabled", async ({ page }
     "sun",
   );
 });
+
+test("holds the eclipse layers at the original bounds throughout the slower reveal", async ({
+  page,
+}) => {
+  const localMorning = new Date();
+  localMorning.setHours(8, 30, 0, 0);
+  await page.clock.setFixedTime(localMorning);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reject optional" }).click();
+  const theme = page.getByRole("button", { name: "Dark theme" });
+
+  for (const astro of ["moon", "sun"]) {
+    const bounds = await theme.boundingBox();
+    if (!bounds) throw new Error("The horizon control is missing.");
+
+    await theme.click();
+    await expect(theme).toHaveAttribute("data-astro", astro);
+    const frames = await page.evaluate(async () => {
+      const root = document.documentElement;
+      const samples = [];
+      while (root.hasAttribute("data-eclipse")) {
+        await new Promise(requestAnimationFrame);
+        const group = getComputedStyle(root, "::view-transition-group(horizon-astro)");
+        if (group.animationName !== "none" || !group.width.endsWith("px")) continue;
+        const old = getComputedStyle(root, "::view-transition-old(horizon-astro)");
+        const next = getComputedStyle(root, "::view-transition-new(horizon-astro)");
+        const reveal = getComputedStyle(root, "::view-transition-new(root)");
+        samples.push({
+          x: Number.parseFloat(group.left),
+          y: Number.parseFloat(group.top),
+          width: Number.parseFloat(group.width),
+          height: Number.parseFloat(group.height),
+          transform: group.transform,
+          oldScale: old.scale,
+          nextScale: next.scale,
+          duration: Number.parseFloat(reveal.animationDuration),
+          radius: Number.parseFloat(reveal.getPropertyValue("--eclipse-spread")),
+        });
+      }
+      return samples;
+    });
+
+    expect(frames.length).toBeGreaterThan(2);
+    expect(frames.at(-1)?.radius).toBeGreaterThan(frames[0].radius);
+    for (const frame of frames) {
+      expect(frame.x).toBeCloseTo(bounds.x, 1);
+      expect(frame.y).toBeCloseTo(bounds.y, 1);
+      expect(frame.width).toBeCloseTo(bounds.width, 1);
+      expect(frame.height).toBeCloseTo(bounds.height, 1);
+      expect(frame.transform).toBe("none");
+      expect(frame.oldScale).toBe("none");
+      expect(frame.nextScale).toBe("none");
+      expect(frame.duration).toBeGreaterThanOrEqual(1.2);
+    }
+    expect(await theme.boundingBox()).toEqual(bounds);
+  }
+});
