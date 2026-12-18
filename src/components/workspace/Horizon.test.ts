@@ -11,6 +11,14 @@ describe("workspace horizon", () => {
     expect(midnight).toMatchObject({ isDay: false, quarter: "night", x: noon.x, y: noon.y });
   });
 
+  it("keeps the astro on the drawn arc at intermediate hours", () => {
+    const morning = getHorizon(at(9));
+    const afternoon = getHorizon(at(15));
+    expect(morning.y).toBeCloseTo(49);
+    expect(afternoon.y).toBeCloseTo(49);
+    expect(morning.x + afternoon.x).toBeCloseTo(100);
+  });
+
   it("rises in the east, reaches its highest point and sets in the west", () => {
     const rising = getHorizon(at(6));
     const azimuth = getHorizon(at(11, 30));

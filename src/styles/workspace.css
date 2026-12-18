@@ -27,8 +27,8 @@
   --pill-text: #f4f4f5;
   --sidebar-icon: #d0cfd3;
   --scrollbar: #58585e;
-  --horizon-line: #ffffff22;
-  --horizon-arc: #ffffff20;
+  --horizon-line: #ffffff10;
+  --horizon-arc: #ffffff24;
   --astro-border: #77727480;
   --astro-ink: #fff1bd;
   --astro-glow: #7f7ff14f;
@@ -102,9 +102,6 @@
   --scrollbar: #b9aec7;
   --horizon-line: #7e679141;
   --horizon-arc: #9c7eaf52;
-  --astro-border: #ba926666;
-  --astro-ink: #87500d;
-  --astro-glow: #e9a23c56;
   --composer-border: #bfb2cd;
   --composer-shadow: #55447826;
   --glow-blue: #a4a8ef40;
@@ -590,7 +587,7 @@
   fill: none;
   stroke: var(--horizon-arc);
   stroke-width: 1;
-  mask-image: linear-gradient(#000 38%, transparent 82%);
+  mask-image: linear-gradient(#000 28%, #0005 80%);
 }
 .horizon-astro {
   position: absolute;
@@ -606,6 +603,12 @@
   color: var(--astro-ink);
   background: var(--surface-raised);
   box-shadow: 0 0 37px var(--astro-glow);
+}
+.horizon-astro[data-astro="sun"] {
+  --astro-glow: #ffc40055;
+  color: #ffce00;
+  background: #222327;
+  border-color: #5a5a58 #3c3d42 #33343a #515251;
 }
 .horizon-astro > svg {
   width: 52%;

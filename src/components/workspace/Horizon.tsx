@@ -1,4 +1,4 @@
-import { HalfMoon, SparkSolid, SunLight } from "iconoir-react";
+import { HalfMoon, SparkSolid } from "iconoir-react";
 import { type CSSProperties, type MouseEvent, useEffect, useState } from "react";
 
 export function getHorizon(date: Date) {
@@ -6,12 +6,13 @@ export function getHorizon(date: Date) {
   const localHour = hour + date.getMinutes() / 60;
   const isDay = hour >= 6 && hour < 18;
   const hoursSinceRise = isDay ? localHour - 6 : (localHour + 6) % 24;
-  const phase = (hoursSinceRise / 12) * Math.PI;
+  const horizontal = Math.cos((hoursSinceRise / 12) * Math.PI);
   return {
     isDay,
     quarter: hour < 6 || hour >= 18 ? "night" : hour < 12 ? "morning" : "afternoon",
-    x: 50 - Math.cos(phase) * 44,
-    y: 80 - Math.sin(phase) * 62,
+    x: 50 - horizontal * 44,
+    // Match the quadratic SVG arc, from y=80 at the ends to y=18 at its crest.
+    y: 18 + horizontal ** 2 * 62,
   } as const;
 }
 
@@ -51,10 +52,7 @@ export function Horizon({ isLight, x, y, pt, onToggle }: HorizonProps) {
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <path
-          d="M 6 80 L 14 52 C 20 31 32 18 50 18 C 68 18 80 31 86 52 L 94 80"
-          vectorEffect="non-scaling-stroke"
-        />
+        <path d="M 6 80 Q 50 -44 94 80" vectorEffect="non-scaling-stroke" />
       </svg>
       <button
         type="button"
@@ -65,7 +63,19 @@ export function Horizon({ isLight, x, y, pt, onToggle }: HorizonProps) {
         style={position}
         onClick={toggle}
       >
-        {isLight ? <SunLight aria-hidden="true" /> : <HalfMoon aria-hidden="true" />}
+        {isLight ? (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="5.25" fill="currentColor" />
+            <path
+              d="M12 1v2.5m0 17V23M1 12h2.5m17 0H23M4.2 4.2 6 6m12 12 1.8 1.8M4.2 19.8 6 18M18 6l1.8-1.8"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+            />
+          </svg>
+        ) : (
+          <HalfMoon aria-hidden="true" />
+        )}
         {!isLight && (
           <span className="horizon-stars" aria-hidden="true">
             <SparkSolid />
