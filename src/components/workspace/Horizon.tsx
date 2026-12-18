@@ -1,4 +1,4 @@
-import { HalfMoon, SparkSolid } from "iconoir-react";
+import { HalfMoon, SparkSolid, SunLight } from "iconoir-react";
 import { type CSSProperties, type MouseEvent, useEffect, useState } from "react";
 
 export function getHorizon(date: Date) {
@@ -63,19 +63,7 @@ export function Horizon({ isLight, x, y, pt, onToggle }: HorizonProps) {
         style={position}
         onClick={toggle}
       >
-        {isLight ? (
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="5.25" fill="currentColor" />
-            <path
-              d="M12 1v2.5m0 17V23M1 12h2.5m17 0H23M4.2 4.2 6 6m12 12 1.8 1.8M4.2 19.8 6 18M18 6l1.8-1.8"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-            />
-          </svg>
-        ) : (
-          <HalfMoon aria-hidden="true" />
-        )}
+        {isLight ? <SunLight aria-hidden="true" /> : <HalfMoon aria-hidden="true" />}
         {!isLight && (
           <span className="horizon-stars" aria-hidden="true">
             <SparkSolid />
