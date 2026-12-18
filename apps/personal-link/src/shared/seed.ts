@@ -81,8 +81,8 @@ export const initialPortfolio: Portfolio = {
   greeting: l("{period}! Somos a", "{period} from"),
   intro: l("O que você quer construir com a gente?", "What would you like to build together?"),
   bio: l(
-    "Danilo Moreira é o criador da LevelUp User. Aqui ele reúne produtos digitais, sites e ferramentas que desenvolve, da primeira ideia à publicação.",
-    "Danilo Moreira is the creator of LevelUp User. Here he shares the digital products, websites and tools he builds, from the first idea to launch.",
+    "Danilo Moreira é bacharel em Ciência da Computação e atua em Cork, na Irlanda, como AIML Data Analyst na Apple. Ele avalia se a Siri e o Apple Intelligence entendem a intenção por trás de um pedido, incluindo expressões regionais e contexto. É o criador da LevelUp User, onde reúne os produtos digitais que desenvolve fora do trabalho.",
+    "Danilo Moreira has a BSc in Computer Science and works in Cork, Ireland, as an AIML Data Analyst at Apple. He evaluates whether Siri and Apple Intelligence understand the intent behind a request, including regional expressions and context. He created LevelUp User to share the digital products he builds outside work.",
   ),
   projects: [
     entry(
@@ -373,10 +373,116 @@ export const initialPortfolio: Portfolio = {
     rule(
       "about",
       [
-        "quem é o Danilo|quem é você|quem é a LevelUp User|quem são vocês|quem criou|sobre vocês|sobre você|por trás|sobre o Danilo|biografia",
+        "quem é o Danilo|quem é Danilo|quem é você|quem é a LevelUp User|quem são vocês|quem criou|sobre vocês|sobre você|por trás|sobre o Danilo|sobre Danilo|biografia",
         "who is Danilo|who are you|who created|about you|about yourself|your background|behind LevelUp User|about Danilo|biography",
       ],
-      ["Conheça quem está por trás da marca.", "Meet the person behind the brand."],
+      [
+        "O trabalho dele combina qualidade de dados para IA, testes de software e desenvolvimento web.",
+        "His work brings together AI data quality, software testing and web development.",
+      ],
+      [
+        "O que ele faz na Apple?|Carreira do Danilo|Quais são as certificações dele?|Curiosidade sobre o Danilo|Fora do trabalho",
+        "What does he do at Apple?|Danilo's career|What certifications does he have?|A fun fact about Danilo|Outside work",
+      ],
+    ),
+    rule(
+      "apple",
+      [
+        "Apple|Siri|Apple Intelligence|AIML Data Analyst|onde ele trabalha|onde o Danilo trabalha|qual é o cargo dele|o que o Danilo faz",
+        "Apple|Siri|Apple Intelligence|AIML Data Analyst|where does he work|where does Danilo work|what is his role|what does Danilo do",
+      ],
+      [
+        "Danilo é AIML Data Analyst na Apple, em Cork. Ele testa recursos de Siri e Apple Intelligence em dispositivos Apple. Um pedido pode ser transcrito corretamente e ainda assim ser mal interpretado. O trabalho dele é comparar a resposta com o pedido original e avaliar fatores como intenção, vocabulário regional e contexto.",
+        "Danilo is an AIML Data Analyst at Apple in Cork. He tests Siri and Apple Intelligence features on Apple devices. A request can be transcribed accurately and still be misunderstood. His work involves comparing the response with the original request and assessing intent, regional vocabulary and context.",
+      ],
+      [
+        "O que ele fazia antes da Apple?|Quais são as qualificações dele?",
+        "What did he do before Apple?|What are his qualifications?",
+      ],
+    ),
+    rule(
+      "career",
+      [
+        "carreira|trajetória|histórico profissional|experiência profissional|experiência do Danilo|experiência dele|antes da Apple|DataForce|TransPerfect|Editora Moderna",
+        "career|career path|professional background|work history|work experience|professional experience|his experience|before Apple|DataForce|TransPerfect|Editora Moderna",
+      ],
+      [
+        "Danilo trabalha com qualidade de dados de IA na Apple, em Cork. Antes disso, atuou na DataForce by TransPerfect com anotação e controle de qualidade para reconhecimento de fala e assistentes virtuais. Na Editora Moderna, coordenou equipes e fornecedores para entregar sites e ferramentas educacionais, incluindo recursos para o PNLD. Também tem experiência em operações de TI, monitoramento de redes e triagem de incidentes.",
+        "Danilo works on AI data quality at Apple in Cork. Before that, he worked at DataForce by TransPerfect on annotation and quality assurance for speech recognition and virtual assistants. At Editora Moderna, he coordinated teams and vendors to deliver websites and educational tools, including resources for Brazil’s national textbook programme. He also has experience in IT operations, network monitoring and incident triage.",
+      ],
+      [
+        "Quais são as qualificações dele?|Qual é a formação dele?",
+        "What are his qualifications?|What is his educational background?",
+      ],
+    ),
+    rule(
+      "qualifications",
+      [
+        "qualificações|competências do Danilo|habilidades do Danilo|habilidades dele|pontos fortes|testes de software|automação de testes|DevOps",
+        "qualifications|Danilo's skills|his skills|technical strengths|software testing|test automation|DevOps",
+      ],
+      [
+        "Danilo combina avaliação de dados de IA, testes de software e operações de TI. No Skip The Trip, usou TypeScript, Vitest e PostgreSQL para testar relatórios simultâneos, reenvios e registros expirados. Também configurou deploys com Docker, painéis no Grafana e verificações de restauração de backups. Na LevelUp User, usa GitHub Actions e Playwright para automatizar testes e verificar a navegação. Sua experiência em TI inclui SQL, Linux, Bash e Active Directory.",
+        "Danilo combines AI data evaluation, software testing and IT operations. On Skip The Trip, he used TypeScript, Vitest and PostgreSQL to test simultaneous reports, retries and expired records. He also set up Docker deployments, Grafana dashboards and backup restoration checks. On LevelUp User, he uses GitHub Actions and Playwright to automate tests and verify navigation. His IT background includes SQL, Linux, Bash and Active Directory.",
+      ],
+      [
+        "Quais são as certificações dele?|Me mostre um projeto",
+        "What certifications does he have?|Show me a project",
+      ],
+    ),
+    rule(
+      "credentials",
+      [
+        "formação|faculdade|graduação|certificação|certificações|certificados|Rocketseat|Google AI Professional Certificate|o que ele estudou",
+        "educational background|education|degree|certification|certifications|certificates|Rocketseat|Google AI Professional Certificate|what did he study",
+      ],
+      [
+        "Danilo tem bacharelado em Ciência da Computação pela FMU. Concluiu uma formação de 360 horas na Rocketseat em desenvolvimento web full stack, DevOps e IA, além do Google AI Professional Certificate, pela Coursera.",
+        "Danilo has a BSc in Computer Science from FMU. He completed a 360-hour Rocketseat programme in full-stack web development, DevOps and AI, as well as the Google AI Professional Certificate through Coursera.",
+      ],
+      [
+        "Carreira do Danilo|Quais idiomas ele fala?",
+        "Danilo's career|What languages does he speak?",
+      ],
+    ),
+    rule(
+      "languages",
+      [
+        "idiomas|língua materna|fala inglês|fala português",
+        "languages|first language|speak English|speak Portuguese",
+      ],
+      [
+        "O idioma nativo do Danilo é o português brasileiro, e ele fala inglês fluentemente.",
+        "Danilo is a native Brazilian Portuguese speaker and speaks fluent English.",
+      ],
+      ["Fora do trabalho", "Outside work"],
+    ),
+    rule(
+      "personal",
+      [
+        "fora do trabalho|tempo livre|lado pessoal|hobby|hobbies|interesses|do que ele gosta|viagens",
+        "outside work|outside of work|free time|personal interests|hobby|hobbies|interests|what does he enjoy|travel photos",
+      ],
+      [
+        "Nas redes, Danilo compartilha registros de viagens e passeios, de castelos em Cork a ruas e paisagens na Dinamarca. Ele também publica em português sobre ferramentas de IA. Em um vídeo sobre o Ontology Anything, explica como conectar informações espalhadas em PDFs, imagens, áudios e vídeos.",
+        "On social media, Danilo shares photos from trips and days out, from castles in Cork to streets and landscapes in Denmark. He also posts about AI tools in Portuguese. In one video about Ontology Anything, he explains how it connects information across PDFs, images, audio and video.",
+      ],
+      [
+        "Curiosidade sobre o Danilo|Tem Instagram?|O que ele faz na Apple?",
+        "A fun fact about Danilo|What's your Instagram?|What does he do at Apple?",
+      ],
+    ),
+    rule(
+      "curiosity",
+      [
+        "curiosidade sobre o Danilo|curiosidade sobre Danilo|curiosidade sobre você|curiosidade|formação fora da tecnologia|qualificações fora de tecnologia|educação física|pós-graduação|MBA|fisiologia do exercício|prescrição do treinamento",
+        "a fun fact about Danilo|fun fact|something surprising about Danilo|education outside tech|qualifications outside tech|physical education|postgraduate qualification|postgraduate studies|MBA|exercise physiology|training prescription",
+      ],
+      [
+        "Além de Ciência da Computação, Danilo é bacharel em Educação Física pela FMU, com graduação concluída em 2023. Em 2025, concluiu o MBA em Fisiologia do Exercício e Prescrição do Treinamento pelo Centro Universitário de Tecnologia de Curitiba (UniFatec), uma pós-graduação lato sensu de 360 horas. O curso incluiu avaliação de força, fisiologia neuromuscular e prescrição de treino para corrida.",
+        "Danilo holds a bachelor’s degree in Physical Education from FMU, completed in 2023, alongside his Computer Science degree. In 2025, he completed a 360-hour postgraduate MBA in Exercise Physiology and Training Prescription at Centro Universitário de Tecnologia de Curitiba (UniFatec). The programme covered strength assessment, neuromuscular physiology and running training prescription.",
+      ],
+      ["Fora do trabalho|Carreira do Danilo", "Outside work|Danilo's career"],
     ),
     rule(
       "help",
