@@ -21,7 +21,8 @@ test("filters and navigates to Apps, Skills, and service details", async ({ page
   await go(page, "Apps");
   await expect(page).toHaveURL("/projects");
   await page.getByRole("button", { name: "Delivered", exact: true }).click();
-  await expect(page.getByText("1 item", { exact: true })).toBeVisible();
+  await expect(page.getByText("2 items", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Skip The Trip Delivered/ })).toBeVisible();
   await page.getByRole("button", { name: /LevelUp User Delivered/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Close", exact: true }).click();
@@ -46,13 +47,11 @@ test("handles bilingual context locally and keeps history on demand", async ({ p
   await field.fill("Quais projetos usam React?");
   await field.press("Enter");
   await expect(
-    page
-      .locator(".results")
-      .last()
-      .getByRole("link", { name: /Skip The Trip/ }),
+    page.locator(".results").last().getByText("Skip The Trip", { exact: true }),
   ).toBeVisible();
   await field.fill("E qual deles já foi entregue?");
   await field.press("Enter");
+  await expect(page.locator(".results").last()).toContainText("Apple");
   await expect(page.locator(".results").last().getByRole("link")).toHaveCount(1);
   await expect(
     page

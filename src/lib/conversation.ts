@@ -57,7 +57,7 @@ const aliasesById = new Map([
   ["services:linkPage", ["link page", "página de link", "link na bio", "link in bio"]],
   ["services:urlShortener", ["encurtador", "shortener", "short links"]],
   ["projects:astro", ["astrologia", "astrology"]],
-  ["projects:platform", ["plataforma"]],
+  ["projects:tenet", ["mmo", "mythology multiverse online"]],
   ["contacts:instagram", ["insta"]],
   ["contacts:x", ["twitter"]],
 ]);
