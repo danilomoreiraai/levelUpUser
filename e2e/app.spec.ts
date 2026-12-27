@@ -139,3 +139,17 @@ test("serves HTML, API fallback, and hashed assets with their intended cache pol
     "frame-ancestors 'none'",
   );
 });
+
+test("answers update questions in the visitor's language", async ({ page }) => {
+  await page.goto("/");
+  await dismiss(page);
+  const field = page.getByRole("textbox");
+  for (const [question, heading] of [
+    ["O que tem de novo?", "Novidades do portfólio"],
+    ["What's new?", "Portfolio updates"],
+  ]) {
+    await field.fill(question);
+    await field.press("Enter");
+    await expect(page.getByText(heading, { exact: false }).last()).toContainText("TENET MMO");
+  }
+});
