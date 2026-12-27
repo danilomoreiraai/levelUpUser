@@ -46,13 +46,11 @@ test("handles bilingual context locally and keeps history on demand", async ({ p
   await field.fill("Quais projetos usam React?");
   await field.press("Enter");
   await expect(
-    page
-      .locator(".results")
-      .last()
-      .getByRole("link", { name: /Skip The Trip/ }),
+    page.locator(".results").last().getByText("Skip The Trip", { exact: true }),
   ).toBeVisible();
   await field.fill("E qual deles já foi entregue?");
   await field.press("Enter");
+  await expect(page.locator(".results").last()).toContainText("Apple");
   await expect(page.locator(".results").last().getByRole("link")).toHaveCount(1);
   await expect(
     page

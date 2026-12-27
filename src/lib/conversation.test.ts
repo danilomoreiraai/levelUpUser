@@ -223,19 +223,19 @@ describe("published shortcuts and guides", () => {
 
 describe("contextual search", () => {
   it.each([
-    ["Quais usam React?", ["levelup", "skip", "astro", "platform"]],
+    ["Quais usam React?", ["levelup", "skip", "astro"]],
     ["React Router", ["router"]],
     ["projetos com React Router", ["levelup"]],
     ["só os planejados", ["treino", "rental"]],
-    ["Projetos ativos com react e vite", ["astro", "platform"]],
-    ["Projetos sem react", ["treino", "rental"]],
-    ["Projects without TypeScript", ["astro", "treino", "rental", "platform"]],
-    ["projetos que não usam vite", ["skip", "treino", "rental"]],
-    ["Apps em andamento, exceto o Skip", ["astro", "platform"]],
-    ["Projects with Vite or TypeScript", ["levelup", "skip", "astro", "platform"]],
-    ["projetos sem link", ["treino", "rental"]],
-    ["projetos já entregues ou planejados", ["levelup", "treino", "rental"]],
-    ["Which projects are not live?", ["skip", "astro", "treino", "rental", "platform"]],
+    ["Projetos ativos com react e vite", ["astro"]],
+    ["Projetos sem react", ["treino", "rental", "tenet"]],
+    ["Projects without TypeScript", ["astro", "treino", "rental"]],
+    ["projetos que não usam vite", ["skip", "treino", "rental", "tenet"]],
+    ["Apps em andamento, exceto o Skip", ["astro", "tenet"]],
+    ["Projects with Vite or TypeScript", ["levelup", "skip", "astro", "tenet"]],
+    ["projetos sem link", ["skip", "treino", "rental", "tenet"]],
+    ["projetos já entregues ou planejados", ["levelup", "skip", "treino", "rental"]],
+    ["Which projects are not live?", ["astro", "treino", "rental", "tenet"]],
     ["Which projects use React and Sentry?", ["levelup"]],
     ["/apps Tailwind", ["levelup"]],
     ["/apps mobile", ["skip"]],
@@ -244,7 +244,7 @@ describe("contextual search", () => {
     ["quais serviços estão no ar?", ["linkPage"]],
     ["twitter", ["x"]],
     ["só instagram e github", ["instagram", "github"]],
-    ["não quero contato, quero projetos ativos", ["skip", "astro", "platform"]],
+    ["não quero contato, quero projetos ativos", ["astro", "tenet"]],
     ["projetos com Rust", []],
     ["Which projects use Python?", []],
     ["projetos planejados com react", []],
@@ -254,32 +254,43 @@ describe("contextual search", () => {
   it("carries a set of results into another filter and then switches topics", () => {
     const all = ask("quais usam React?");
     const shipped = ask("e qual deles já foi entregue?", all.context);
-    expect(ids(shipped)).toEqual(["levelup"]);
+    expect(ids(shipped)).toEqual(["levelup", "skip"]);
     expect(ids(ask("e os planejados?", shipped.context))).toEqual(["treino", "rental"]);
     expect(ids(ask("e as redes?", shipped.context))).toContain("github");
   });
   it("retains filtered results through a pronoun, a number, and an explanation", () => {
-    const first = ask("What is in progress?");
+    const first = ask("Show me all projects");
     const react = ask("Which use React?", first.context);
-    expect(ids(react)).toEqual(["skip", "astro", "platform"]);
+    expect(ids(react)).toEqual(["levelup", "skip", "astro"]);
     const second = ask("the second one", react.context);
-    expect(ids(second)).toEqual(["astro"]);
-    expect(ids(ask("tell me more", second.context))).toEqual(["astro"]);
-    expect(ids(ask("3", react.context))).toEqual(["platform"]);
-    expect(ids(ask("the last", react.context))).toEqual(["platform"]);
+    expect(ids(second)).toEqual(["skip"]);
+    expect(ids(ask("tell me more", second.context))).toEqual(["skip"]);
+    expect(ids(ask("3", react.context))).toEqual(["astro"]);
+    expect(ids(ask("the last", react.context))).toEqual(["astro"]);
     expect(ids(ask("#7", react.context))).toEqual([]);
     expect(ask("Quanto é dois mais dois?", second.context).intent).toBe("fallback");
   });
-  it("asks the visitor to disambiguate by title and uses the next reply", () => {
-    const question = ask("Juliana");
-    expect(ids(question)).toEqual(["astro", "platform"]);
+  it("resolves the consolidated profile and disambiguates similar titles", () => {
+    expect(ids(ask("Juliana"))).toEqual(["astro"]);
+    expect(ids(ask("TENET MMO"))).toEqual(["tenet"]);
+    const extra = {
+      ...data.projects[2],
+      id: "other",
+      title: { pt: "Juliana Studio", en: "Juliana Studio" },
+    };
+    const fixture = { ...data, projects: [...data.projects, extra] };
+    const question = answer("Juliana", "pt", fixture, {});
+    expect(ids(question)).toEqual(["astro", "other"]);
     expect(question.text).toContain("Qual");
     expect(question.suggestions.slice(0, 2)).toEqual(question.items.map((e) => e.title.pt));
     for (const row of question.items) {
-      expect(ids(ask(row.title.pt, question.context))).toEqual([row.id]);
+      expect(ids(answer(row.title.pt, "pt", fixture, question.context))).toEqual([row.id]);
     }
-    const specific = ask("a segunda", question.context);
-    expect(ids(ask("e as tecnologias dela?", specific.context))).toEqual(["react", "vite"]);
+    const specific = answer("a segunda", "pt", fixture, question.context);
+    expect(ids(answer("e as tecnologias dela?", "pt", fixture, specific.context))).toEqual([
+      "react",
+      "vite",
+    ]);
   });
   it("cross-references named projects and published skills", () => {
     expect(ids(ask("qual a stack do Skip?"))).toEqual(["react", "typescript"]);
@@ -287,8 +298,9 @@ describe("contextual search", () => {
     expect(ids(ask("quais projetos usam essa tecnologia?", skill.context))).toEqual([
       "levelup",
       "skip",
+      "tenet",
     ]);
-    expect(ids(ask("which projects use it?", skill.context))).toEqual(["levelup", "skip"]);
+    expect(ids(ask("which projects use it?", skill.context))).toEqual(["levelup", "skip", "tenet"]);
   });
   it("accepts a composer constraint without leaking it to future prompts", () => {
     const selected = ask("me conta detalhes", { projectId: "skip" });
@@ -301,7 +313,7 @@ describe("contextual search", () => {
   it("combines intents, ignores denied topics and avoids duplicate results", () => {
     const mixed = ask("Oi, quero projetos com TypeScript e contato");
     expect(mixed.intents).toEqual(["projects", "contacts"]);
-    expect(ids(mixed).slice(0, 3)).toEqual(["levelup", "skip", "linkedin"]);
+    expect(ids(mixed).slice(0, 4)).toEqual(["levelup", "skip", "tenet", "linkedin"]);
     expect(mixed.matched).toContain("typescript");
     expect(ask("redes sociais e contato").items).toHaveLength(data.contacts.length);
     const denied = ask("contatos sem LinkedIn");

@@ -226,7 +226,13 @@ export function Catalog(props: Props) {
                         <span>
                           <strong title={item.title[locale]}>{item.title[locale]}</strong>
                           {item.status && (
-                            <small data-state={item.status}>{status[item.status]}</small>
+                            <small data-state={item.status}>
+                              {item.id === "treino" && item.status === "planned"
+                                ? pt
+                                  ? "Ideia pausada"
+                                  : "Paused concept"
+                                : status[item.status]}
+                            </small>
                           )}
                         </span>
                       </span>
