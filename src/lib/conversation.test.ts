@@ -176,6 +176,53 @@ function ids(result: ReturnType<typeof answer>) {
   return result.items.map((item) => item.id);
 }
 
+describe("Danilo's public profile", () => {
+  it.each([
+    ["Quem é Danilo Moreira?", "pt", "about", "Ciência da Computação"],
+    ["What does he do at Apple?", "en", "apple", "regional vocabulary"],
+    ["Onde ele trabalha?", "pt", "apple", "Siri e Apple Intelligence"],
+    ["O que ele fazia antes da Apple?", "pt", "career", "DataForce by TransPerfect"],
+    ["What is his work experience?", "en", "career", "Editora Moderna"],
+    ["Quais são as qualificações dele?", "pt", "qualifications", "PostgreSQL"],
+    ["What are his skills?", "en", "qualifications", "Playwright"],
+    ["Quais certificados o Danilo tem?", "pt", "credentials", "360 horas na Rocketseat"],
+    [
+      "What is his educational background?",
+      "en",
+      "credentials",
+      "Google AI Professional Certificate",
+    ],
+    ["Quais idiomas ele fala?", "pt", "languages", "português brasileiro"],
+    ["What does he do outside work?", "en", "personal", "Denmark"],
+    ["Me conta uma curiosidade sobre o Danilo", "pt", "curiosity", "Educação Física pela FMU"],
+    ["Qual é a formação fora da tecnologia?", "pt", "curiosity", "concluída em 2023"],
+    ["Qual é a pós-graduação do Danilo?", "pt", "curiosity", "MBA em Fisiologia do Exercício"],
+    ["Did Danilo study physical education?", "en", "curiosity", "Physical Education from FMU"],
+    [
+      "What postgraduate qualification does he have?",
+      "en",
+      "curiosity",
+      "360-hour postgraduate MBA",
+    ],
+  ] as const)("answers %s with public facts about %s", (prompt, locale, intent, fact) => {
+    const reply = ask(prompt, {}, locale === "pt" ? "en" : "pt");
+    expect(reply.locale).toBe(locale);
+    expect(reply.intents).toEqual([intent]);
+    expect(reply.text).toContain(fact);
+  });
+
+  it.each(["pt", "en"] as const)("routes each introduction follow-up in %s", (locale) => {
+    const overview = ask("/about", {}, locale);
+    expect(overview.suggestions.map((prompt) => ask(prompt, overview.context).intent)).toEqual([
+      "apple",
+      "career",
+      "credentials",
+      "curiosity",
+      "personal",
+    ]);
+  });
+});
+
 describe("published shortcuts and guides", () => {
   const expected = new Map([
     ["surprise", "projects"],
