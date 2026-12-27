@@ -6,6 +6,12 @@ import { answer, type Context } from "./conversation";
 // Each pair is an independently phrased visitor request. Keep cases literal
 // so the regression set stays independent from the owner's list of aliases.
 const examples: Record<string, [string, string][]> = {
+  updates: [
+    ["O que tem de novo?", "What's new?"],
+    ["mostrar as ultimas atualizacoes", "Show me the latest updates"],
+    ["novidades do portfólio", "Any portfolio news?"],
+    ["o que mudou nos projetos?", "What changed in your projects?"],
+  ],
   projects: [
     ["Quero conhecer os seus projetos", "May I see your projects?"],
     ["tem algum case pra mostrar?", "Do you have any case studies?"],
@@ -175,6 +181,16 @@ function ask(input: string, context: Context = {}, locale: Locale = "pt") {
 function ids(result: ReturnType<typeof answer>) {
   return result.items.map((item) => item.id);
 }
+
+it("shows a dated local update without dumping the catalog", () => {
+  for (const prompt of ["novidades", "latest updates"]) {
+    const reply = ask(prompt);
+    expect(reply.items).toEqual([]);
+    expect(reply.text).toContain("2026");
+    for (const name of ["Apple", "Juliana Manduca", "TENET MMO", "O Meu Treino"])
+      expect(reply.text).toContain(name);
+  }
+});
 
 describe("published shortcuts and guides", () => {
   const expected = new Map([
@@ -379,6 +395,12 @@ describe("owner rules and local state", () => {
   it("reflects renamed and removed content without retaining private copies in context", () => {
     const revised = {
       ...data,
+      updates: [
+        ["O que tem de novo?", "What's new?"],
+        ["mostrar as ultimas atualizacoes", "Show me the latest updates"],
+        ["novidades do portfólio", "Any portfolio news?"],
+        ["o que mudou nos projetos?", "What changed in your projects?"],
+      ],
       projects: [
         { ...data.projects[1], id: "alpha", title: { pt: "Piloto", en: "Pilot" }, tags: ["Deno"] },
       ],

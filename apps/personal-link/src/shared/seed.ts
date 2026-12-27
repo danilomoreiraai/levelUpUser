@@ -379,14 +379,26 @@ export const initialPortfolio: Portfolio = {
       ["Conheça quem está por trás da marca.", "Meet the person behind the brand."],
     ),
     rule(
+      "updates",
+      [
+        "atualizações|atualização|novidades|novidade|o que tem de novo|que há de novo|que tem de novo|que tem de novidade|o que mudou|o que mudou recentemente|mudanças recentes|últimas mudanças|o que você fez de novo|o que você fez recentemente|o que o danilo fez recentemente|o que foi atualizado|o que você atualizou|o que há de novo|novos projetos|projetos recentes|últimos projetos",
+        "updates|update|news|what's new|what is new|anything new|what changed|what's changed|recent changes|latest changes|what's the latest|recent projects|latest projects|what have you been working on lately|what have you done recently",
+      ],
+      [
+        "Novidades do portfólio · 27 de dezembro de 2026\n\nSkip The Trip foi entregue em produção interna na Apple. Outra equipe assumiu a manutenção.\n\nJuliana Manduca ganhou o espaço O Céu em Você, com o Oráculo das Deusas e o Altar dos Ciclos.\n\nTENET MMO entrou no portfólio. O protótipo já permite alternar posturas de combate com espada e coletar itens.\n\nO Meu Treino está pausado na fase de ideia.",
+        "Portfolio updates · 27 December 2026\n\nSkip The Trip went live internally at Apple. Another team now maintains it.\n\nJuliana Manduca added O Céu em Você, featuring the Oráculo das Deusas and Altar dos Ciclos.\n\nTENET MMO joined the portfolio. Players can already switch sword-fighting stances and collect items in the prototype.\n\nO Meu Treino is on hold at the concept stage.",
+      ],
+      ["TENET MMO|Juliana Manduca|Skip The Trip", "TENET MMO|Juliana Manduca|Skip The Trip"],
+    ),
+    rule(
       "help",
       [
         "ajuda|como funciona|comandos|posso perguntar",
         "help|how does this work|commands|can I ask",
       ],
       [
-        "Pergunte sobre nossos projetos, tecnologias e serviços, ou prepare um briefing.",
-        "Ask about our work, technology and services, or put together a project brief.",
+        "Pergunte pelas novidades, projetos, tecnologias e serviços, ou prepare um briefing.",
+        "Ask about the latest updates, our work, technology and services, or put together a project brief.",
       ],
     ),
     rule(

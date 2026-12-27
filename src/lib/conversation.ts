@@ -359,6 +359,10 @@ function intentsFor(query: string, matches: Match[], context: Context, followUp:
     }
   }
   if (intents.has("brief")) return ["brief"];
+  // A generic portfolio mention should not append the entire catalog to the news.
+  if (intents.has("updates") && !has("projects") && !has("status") && !has("tag")) {
+    intents.delete("projects");
+  }
   if (
     !intents.size &&
     context.topic &&
