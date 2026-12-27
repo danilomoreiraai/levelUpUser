@@ -153,3 +153,22 @@ test("answers update questions in the visitor's language", async ({ page }) => {
     await expect(page.getByText(heading, { exact: false }).last()).toContainText("TENET MMO");
   }
 });
+
+test("explores Danilo's profile through bilingual questions and follow-ups", async ({ page }) => {
+  await page.goto("/");
+  await dismiss(page);
+  const field = page.getByRole("textbox", { name: "Message" });
+  await field.fill("Quem é Danilo Moreira?");
+  await field.press("Enter");
+  await expect(page.getByText(/bacharel em Ciência da Computação/)).toBeVisible();
+  await page.getByRole("button", { name: "Curiosidade sobre o Danilo" }).click();
+  await expect(page.getByText(/Educação Física pela FMU/)).toBeVisible();
+  await expect(page.getByText(/MBA em Fisiologia do Exercício/)).toBeVisible();
+  await page.getByRole("button", { name: "O que ele fazia na Apple?" }).click();
+  await expect(page.getByText(/Ele testou recursos de Siri e Apple Intelligence/)).toBeVisible();
+  await page.getByRole("button", { name: "O que ele fazia antes da Apple?" }).click();
+  await expect(page.getByText(/Na Editora Moderna, coordenou/)).toBeVisible();
+  await field.fill("What certifications does he have?");
+  await field.press("Enter");
+  await expect(page.getByText(/360-hour Rocketseat programme/)).toBeVisible();
+});

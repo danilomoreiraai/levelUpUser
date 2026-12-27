@@ -56,9 +56,15 @@ const aliasesById = new Map([
   ["services:qrCode", ["qr code", "qr", "código qr"]],
   ["services:linkPage", ["link page", "página de link", "link na bio", "link in bio"]],
   ["services:urlShortener", ["encurtador", "shortener", "short links"]],
-  ["projects:astro", ["astrologia", "astrology"]],
-  ["projects:tenet", ["mmo", "mythology multiverse online"]],
-  ["contacts:instagram", ["insta"]],
+  [
+    "projects:astro",
+    ["astrologia", "astrology", "oráculo das deusas", "altar dos ciclos", "o céu em você"],
+  ],
+  [
+    "projects:tenet",
+    ["jogo", "jogos", "game", "games", "mmorpg", "mmo", "mythology multiverse online"],
+  ],
+  ["contacts:instagram", ["insta", "danilomoreiraai"]],
   ["contacts:x", ["twitter"]],
 ]);
 
@@ -359,6 +365,21 @@ function intentsFor(query: string, matches: Match[], context: Context, followUp:
     }
   }
   if (intents.has("brief")) return ["brief"];
+  if (intents.has("skills")) intents.delete("development");
+  if (intents.has("privacy") && /\b(uma ia|a bot)\b/.test(query)) intents.delete("apple");
+  if (intents.has("apple") || intents.has("personal")) intents.delete("about");
+  // Prefer a concrete topic over broad words like "experience" and "available".
+  if (has("services") || has("projects")) intents.delete("availability");
+  if (intents.has("availability") || intents.has("current")) {
+    if (!has("projects") && !has("status")) intents.delete("projects");
+  }
+  if (
+    intents.size > 1 &&
+    positive.some((m) => m.id === "career" && /^(experiencia|experience)$/.test(m.term))
+  ) {
+    intents.delete("career");
+  }
+  if (intents.has("current") && /still|ainda/.test(query)) intents.delete("apple");
   // A generic portfolio mention should not append the entire catalog to the news.
   if (intents.has("updates") && !has("projects") && !has("status") && !has("tag")) {
     intents.delete("projects");
@@ -377,6 +398,7 @@ function intentsFor(query: string, matches: Match[], context: Context, followUp:
   )
     intents.add("projects");
   const substantive = [...intents].filter((id) => !["hello", "thanks", "help"].includes(id));
+  if (substantive.length > 1) return substantive.filter((id) => id !== "clarify");
   return substantive.length ? substantive : [...intents];
 }
 
@@ -487,6 +509,19 @@ export function answer(
     : context.briefing
       ? ["brief"]
       : intentsFor(query, hits, context, followUp);
+  if (
+    !intents.length &&
+    /^(danilo|danilo moreira)$/.test(query) &&
+    data.rules.some((r) => r.id === "about")
+  )
+    intents.push("about");
+  if (
+    !intents.length &&
+    data.rules.some((r) => r.id === "clarify") &&
+    /\b(danilo|danilos|levelup)\b/.test(query) &&
+    !hits.some((m) => m.negative)
+  )
+    intents.push("clarify");
   if (!intents.length) intents.push("fallback");
   const intent = intents[0];
   const variation = context.lastRule === intent ? (context.variation ?? 0) + 1 : 0;
